@@ -91,7 +91,13 @@ A new rate never changes records already saved. The formula lives in one file, `
 
 **Pictures**
 
-- Home page worker (`client/public/img/worker.webp`): cropped and enlarged from the team's own design mockup. She does not represent a real user.
+- Home page slider: real tea workers in Bangladesh, from open-licence photos. They do not use this app and have no link to any complaint in it. Each has a phone version (`worker-1.webp`) and a computer version (`worker-1-wide.webp`). The photos were cropped and made smaller, and the computer versions of 1 and 3 were widened on the left with a blurred copy of their own background; the people are unchanged. Each keeps its original licence.
+  1. `worker-1.webp`: [Female tea worker](https://commons.wikimedia.org/wiki/File:Female_tea_worker.jpg) by MD sajjad hossain photography, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+  2. `worker-2.webp`: [Sreemangal](https://unsplash.com/photos/SAUotxT6RM8) by Saif@ Mobilephotography, [Unsplash License](https://unsplash.com/license)
+  3. `worker-3.webp`: [চা শ্রমিক](https://commons.wikimedia.org/wiki/File:%E0%A6%9A%E0%A6%BE_%E0%A6%B6%E0%A7%8D%E0%A6%B0%E0%A6%AE%E0%A6%BF%E0%A6%95.jpg), Kalagul Tea Garden, Sylhet, by Anik Sarker, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+  4. `worker-4.webp`: [TID 4967](https://commons.wikimedia.org/wiki/File:TID_4967.jpg), Madhabpur, Sreemangal, by Tanvirislamdip2610, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+  5. `worker-5.webp`: [Tea garden beauty](https://commons.wikimedia.org/wiki/File:Tea_garden_beauty.jpg), Sylhet region, by Taufik0, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- To change a slider picture or the words over it, edit `client/src/lib/photos.js` and the files in `client/public/img`.
 - Garden photos, Unsplash License: [Mosharraf Hossain](https://unsplash.com/photos/i3W2OJRKsL0) (`valley.webp`), [Sazzad Bin Jafor](https://unsplash.com/photos/Tpbag2IJBMo) (`hill.webp`), [Md Samsuzzoha Shayon](https://unsplash.com/photos/2XBfNQD0i0Y) (`leaves.webp`).
 - Logo: drawn for this project.
 

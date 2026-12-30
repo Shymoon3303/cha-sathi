@@ -1,8 +1,10 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../lib/i18n.jsx';
 import { useApp } from '../lib/store.jsx';
 import { roles } from '../lib/labels.js';
 import { libraries } from '../lib/libraries.js';
+import { photos } from '../lib/photos.js';
 import { LangButton, Logo, Notice } from '../ui.jsx';
 import { expectedPay, jointMinimum } from '../../../shared/wage.js';
 
@@ -13,6 +15,8 @@ const List = ({ items }) => <ul className="list-disc space-y-2 pl-5 marker:text-
 export default function Docs() {
   const { t, num, money } = useLang();
   const { config } = useApp();
+  // Lets a link such as /docs#pictures open at that part.
+  useEffect(() => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); }, []);
   const rate = { daily_wage: 187, target_kg: 23, extra_rate: 5 };
   const sections = [
     ['overview', t('চা-সাথী কী', 'What Cha-Sathi is'), <>
@@ -47,8 +51,11 @@ export default function Docs() {
       <div className="grid gap-4 md:grid-cols-2"><div className="rounded-2xl bg-t-lilac p-5"><h3 className="text-xl font-bold">{t('AI কী করেছে', 'What AI did')}</h3><p className="mt-1">{t('টিমের প্রস্তাব, নকশার নমুনা ও নির্দেশ থেকে Anthropic-এর Claude এই সংস্করণের কোড, স্ক্রিন, বাংলা ও ইংরেজি লেখা, নমুনা তথ্য, পরীক্ষা ও ডকুমেন্টেশন তৈরি করেছে। কিছু ফিচার, মজুরির নিয়ম ও যৌথ সতর্কতার সীমার পরামর্শও Claude দিয়েছে। নকশার ধারণা তৈরিতে OpenAI-এর ChatGPT ব্যবহার করা হয়েছে।', 'Working from the team’s proposal, design mockup and instructions, Anthropic’s Claude produced this version’s code, screens, Bengali and English text, sample data, tests and documentation. Claude also suggested features, the wage rule and the joint-alert limit. OpenAI’s ChatGPT was used for the design concept.')}</p></div>
         <div className="rounded-2xl bg-t-green p-5"><h3 className="text-xl font-bold">{t('টিম কী করেছে', 'What the team did')}</h3><p className="mt-1">{t('Sayma: স্ক্রিনের নকশা ও থিম, ছবি, তিন প্যানেল ও শুরুর কয়েকটি ফিচার বাছাই, ফোন ও কম্পিউটারে পরীক্ষা। Shymoon: SDG ৮ ও চা শ্রমিকের সমস্যা বাছাই, রিপোজিটরি, ডেটাবেস ও লাইভ সাইট। Claude-এর কোন পরামর্শ নেওয়া হবে, তা টিম মিলে ঠিক করেছে।', 'Sayma: interface design and theme, pictures, the choice of three panels and a few of the first features, testing on phone and computer. Shymoon: chose SDG 8 and the tea workers’ problem, and set up the repository, database and live site. Together they decided which of Claude’s suggestions to use.')}</p></div></div>
       <p>{t('চালু অ্যাপে কোনো AI নেই। পাওনার হিসাব ও সতর্কতা সাধারণ নিয়মে চলে, আর “পড়ে শোনান” ব্রাউজারের নিজের কণ্ঠ ব্যবহার করে।', 'The running app contains no AI. Pay and alerts follow fixed rules, and “Read it to me” uses the browser’s own voice.')}</p>
-      <div className="overflow-x-auto rounded-2xl border border-line bg-white"><table className="w-full text-left"><thead className="bg-t-green"><tr>{[t('লাইব্রেরি', 'Library'), t('কাজ', 'Used for'), t('লাইসেন্স', 'Licence')].map((h) => <th key={h} className="px-4 py-3 md:px-5">{h}</th>)}</tr></thead><tbody className="divide-y divide-line">{libraries.map(([name, licence, bn, en]) => <tr key={name}><td className="px-4 py-2.5 font-semibold md:px-5">{name}</td><td className="px-4 py-2.5 md:px-5">{t(bn, en)}</td><td className="px-4 py-2.5 whitespace-nowrap md:px-5">{licence}</td></tr>)}</tbody></table></div>
-      <p>{t('ছবি: প্রথম পাতার শ্রমিকের ছবি টিমের নকশার নমুনা থেকে কাটা, আসল কোনো শ্রমিকের পরিচয় নয়। বাগানের ছবি Unsplash লাইসেন্সে: ', 'Pictures: the worker on the home page is cropped from the team’s design mockup and does not represent a real user. Garden photos, under the Unsplash License: ')}Mosharraf Hossain, Sazzad Bin Jafor, Md Samsuzzoha Shayon.</p></>],
+      <div className="overflow-x-auto rounded-2xl border border-line bg-white"><table className="w-full text-left"><thead className="bg-t-green"><tr>{[t('লাইব্রেরি', 'Library'), t('কাজ', 'Used for'), t('লাইসেন্স', 'Licence')].map((h) => <th key={h} className="px-4 py-3 md:px-5">{h}</th>)}</tr></thead><tbody className="divide-y divide-line">{libraries.map(([name, licence, bn, en]) => <tr key={name}><td className="px-4 py-2.5 font-semibold md:px-5">{name}</td><td className="px-4 py-2.5 md:px-5">{t(bn, en)}</td><td className="px-4 py-2.5 whitespace-nowrap md:px-5">{licence}</td></tr>)}</tbody></table></div></>],
+    ['pictures', t('ছবি', 'Pictures'), <>
+      <p>{t('প্রথম পাতার ছবিগুলো বাংলাদেশের আসল চা শ্রমিকদের, উন্মুক্ত লাইসেন্সে পাওয়া। তাঁরা এই অ্যাপের ব্যবহারকারী নন, আর এখানকার কোনো অভিযোগের সঙ্গে তাঁদের সম্পর্ক নেই। ছবিগুলো কেটে ছোট করা হয়েছে। কম্পিউটারের জন্য ১ ও ৩ নম্বর ছবির বাঁ পাশে সেই ছবিরই পেছনের দৃশ্য ঝাপসা করে বাড়ানো হয়েছে, মানুষ একই আছেন। লাইসেন্স আগেরটাই আছে।', 'The home page pictures show real tea workers in Bangladesh and come with open licences. They do not use this app and have no link to any complaint in it. The pictures were cropped and made smaller. For computer screens, pictures 1 and 3 were widened on the left with a blurred copy of their own background; the people are unchanged. All keep their original licences.')}</p>
+      <ol className="list-decimal space-y-2 pl-6 marker:font-semibold marker:text-leaf">{photos.map((p) => <li key={p.file}>{t(`${p.alt[0]}। ছবি: `, `${p.alt[1]}. Photo: `)}<a className="font-semibold text-garden underline" href={p.page}>{p.by}</a>, <a className="text-garden underline" href={p.licence[1]}>{p.licence[0]}</a></li>)}</ol>
+      <p>{t('বাগানের ছবি Unsplash লাইসেন্সে: ', 'Garden photos, under the Unsplash License: ')}Mosharraf Hossain, Sazzad Bin Jafor, Md Samsuzzoha Shayon.</p></>],
     ['limits', t('সীমাবদ্ধতা', 'Limitations'), <List items={[
       t('এটি হ্যাকাথনের নমুনা। সব নাম, বাগান, মজুরি ও সেবাকেন্দ্র কাল্পনিক। শুধু ৯৯৯, ১৬২৬৩ ও ১৬৩৫৭ আসল নম্বর।', 'This is a hackathon prototype. All names, gardens, wages and service points are invented. Only the numbers 999, 16263 and 16357 are real.'),
       t('মালিককে টাকা দিতে বাধ্য করতে পারে না, আর হিসাবে কম মানেই অন্যায় প্রমাণিত নয়।', 'It cannot force an employer to pay, and a shortfall is not proof of wrongdoing.'),
