@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Banknote, CircleUserRound, CloudOff, HandHeart, HeartPulse, LayoutDashboard, LockKeyhole, Megaphone, Mic, ShieldCheck, Sprout, TrendingUp, Users } from 'lucide-react';
+import { HeroSlides } from '../lib/HeroSlides.jsx';
 import { useLang } from '../lib/i18n.jsx';
+import { photos } from '../lib/photos.js';
 import { useApp } from '../lib/store.jsx';
 import { LangButton, Logo, Slip, tones } from '../ui.jsx';
 
@@ -33,22 +35,10 @@ export default function Landing() {
       <nav className="ml-auto hidden gap-7 font-semibold md:flex"><a className="py-2 hover:text-leaf" href="#how">{t('কীভাবে কাজ করে', 'How it works')}</a><a className="py-2 hover:text-leaf" href="#panels">{t('কার জন্য', 'Who it is for')}</a><a className="py-2 hover:text-leaf" href="#limits">{t('সীমাবদ্ধতা', 'Limits')}</a><Link className="py-2 hover:text-leaf" to="/docs">{t('ডকুমেন্টেশন', 'Docs')}</Link></nav>
       <div className="flex items-center gap-1 max-md:ml-auto"><LangButton /><Link to={user ? '/app' : '/login'} className="btn btn-main">{user ? t('কাজে ফিরুন', 'Open app') : t('লগইন', 'Sign in')}</Link></div></div></header>
 
-    <section className="relative isolate overflow-hidden bg-linear-to-br from-[#F6FBEF] via-[#E9F5DD] to-[#CFE8BC]">
-      <div className="mx-auto grid max-w-7xl md:grid-cols-[1fr_1.05fr]">
-        <div className="relative z-10 px-4 pt-10 pb-6 md:px-8 md:pt-20 md:pb-48">
-          <h1><span className="block text-[clamp(3.6rem,9vw,6.4rem)] font-extrabold leading-none text-deep">{t('চা-সাথী', 'Cha-Sathi')}</span>
-            <span className="mt-4 block max-w-[20ch] text-[clamp(1.7rem,3.6vw,2.7rem)] font-bold leading-tight">{t('প্রতিটি চা-শ্রমিকের জন্য নিরাপদ জীবন, ন্যায্য অধিকার', 'A safe life and fair rights for every tea worker')}</span></h1>
-          <p className="mt-4 max-w-[44ch] text-xl text-soft">{t('মজুরি, স্বাস্থ্য আর দৈনন্দিন সমস্যার কথা লিখে রাখি, সমাধান পর্যন্ত পাশে থাকি।', 'We write down problems with wages, health and daily life, and stay beside you until they are settled.')}</p>
-          <div className="mt-7 flex flex-wrap gap-3"><Link to="/login" className="btn btn-main text-lg">{t('শুরু করুন', 'Get started')}</Link><a href="#how" className="btn btn-line text-lg">{t('কীভাবে কাজ করে', 'How it works')}</a></div>
-        </div>
-        <div className="max-md:relative max-md:h-80 md:min-h-[38rem]"><img src="/img/worker.webp" alt={t('ঝুড়িভরা চা পাতা হাতে একজন হাসিমুখ চা শ্রমিক', 'A smiling tea worker holding a basket of fresh leaves')} fetchPriority="high"
-          className="absolute inset-y-0 right-0 size-full object-cover object-[60%_20%] md:w-[52%] max-md:[mask-image:linear-gradient(to_bottom,transparent,#000_18%)] md:[mask-image:linear-gradient(to_right,transparent,#000_26%)]" /></div>
-      </div>
-    </section>
-    <div className="relative z-10 mx-auto -mt-10 max-w-7xl px-4 md:-mt-28 md:px-8"><ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">{services.map(([Icon, tone, text]) =>
-      <li key={text} className={`rounded-2xl border border-white p-5 text-center md:p-7 ${tones[tone][0]}`}><Icon size={44} strokeWidth={1.8} className={`mx-auto ${tones[tone][1]}`} aria-hidden /><p className="mx-auto mt-3 max-w-[12ch] text-xl font-bold leading-snug">{text}</p></li>)}</ul></div>
+    <HeroSlides><ul className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-4">{services.map(([Icon, tone, text]) =>
+      <li key={text} className={`flex flex-col items-center gap-2 rounded-2xl p-4 text-center lg:min-h-15 lg:flex-row lg:gap-3 lg:rounded-xl lg:px-4 lg:py-2 lg:text-left ${tones[tone][0]}`}><Icon strokeWidth={1.8} className={`size-9 shrink-0 lg:size-7 ${tones[tone][1]}`} aria-hidden /><p className="max-w-[12ch] text-lg font-bold leading-snug lg:max-w-none lg:text-[17px]">{text}</p></li>)}</ul></HeroSlides>
 
-    <section id="how" className="mx-auto grid max-w-7xl scroll-mt-20 items-center gap-10 px-4 py-20 md:grid-cols-[1.15fr_1fr] md:px-8">
+    <section id="how" className="mx-auto grid max-w-7xl scroll-mt-20 items-center gap-10 px-4 pt-10 pb-20 md:grid-cols-[1.15fr_1fr] md:px-8">
       <div><h2 className="text-4xl font-extrabold">{t('চার ধাপে সমস্যার খোঁজ', 'Four steps from problem to answer')}</h2>
         <ol className="mt-8 space-y-7">{steps.map(([Icon, title, text]) => <li key={title} className="flex gap-5"><span className="grid size-14 shrink-0 place-items-center rounded-full bg-garden text-white"><Icon size={26} aria-hidden /></span>
           <div><h3 className="text-2xl font-bold">{title}</h3><p className="max-w-[46ch] text-soft">{text}</p></div></li>)}</ol></div>
@@ -76,7 +66,7 @@ export default function Landing() {
         <div className="text-[#DCEBD5]"><p className="text-xl font-bold text-white">{t('টেকসই উন্নয়ন লক্ষ্য ৮', 'SDG 8')}</p><p>{t('শোভন কাজ ও অর্থনৈতিক প্রবৃদ্ধি', 'Decent work and economic growth')}</p>
           <p className="mt-4 text-[15px]">{t('হ্যাকাথনের জন্য তৈরি নমুনা। সব নাম, বাগান ও হিসাব কাল্পনিক।', 'A hackathon prototype. All names, gardens and amounts are fictional.')}</p>
           <p className="mt-3"><Link to="/docs" className="font-bold text-white underline underline-offset-4">{t('ডকুমেন্টেশন ও AI ব্যবহারের তথ্য', 'Documentation and AI disclosure')}</Link></p>
-          <p className="mt-2 text-[15px]">{t('বাগানের ছবি: ', 'Garden photos: ')}Mosharraf Hossain, Sazzad Bin Jafor, Md Samsuzzoha Shayon (Unsplash)</p></div></div>
+          <p className="mt-2 text-[15px]">{t('চা শ্রমিকদের ছবি: ', 'Photos of tea workers: ')}{photos.map((p) => p.by).join(', ')}. {t('বাগানের ছবি: ', 'Garden photos: ')}Mosharraf Hossain, Sazzad Bin Jafor, Md Samsuzzoha Shayon. <Link to="/docs#pictures" className="underline">{t('ছবির উৎস ও লাইসেন্স', 'Picture sources and licences')}</Link></p></div></div>
     </footer>
   </>;
 }
