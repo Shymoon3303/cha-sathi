@@ -54,9 +54,18 @@ A new rate never changes records already saved. The formula lives in one file, `
 
 ## Disclosure: AI, team, libraries, pictures
 
-**What AI did.** Working from the team's proposal, design mockup and instructions, Anthropic's Claude produced this version's code, screens, Bengali and English text, sample data, tests and documentation, including this README and the demo script.
+**What AI did**
 
-**What the team did.** Chose the problem and SDG 8; supplied the proposal and the design mockup; decided on the three panels, the wage rule, the joint-alert limit, the features and their order; ran it on their own computers.
+- **Claude (Anthropic)** wrote this version's code, screens, Bengali and English text, sample data, tests and documentation, including this README and the demo script, working from the team's proposal, design mockup and instructions. It also suggested features, the wage rule and the joint-alert limit, and wrote later bug fixes.
+- **ChatGPT (OpenAI)** was used for the design concept.
+
+**What the team did**
+
+- **Sayma:** user interface design and theme, pictures, the choice of three panels and a few of the first features, testing on phone and computer.
+- **Shymoon:** chose SDG 8 and the tea workers' problem; set up the repository, the database and the live site.
+- **Together:** decided which of Claude's suggestions to use and in what order, and ran the app on their own computers.
+
+**Repository history.** The repository was opened late on 30 December 2026. The first commit holds everything built in the round up to then. Later work is committed step by step.
 
 **In the running app there is no AI.** Pay and alerts follow fixed rules. The read-aloud button uses the browser's own voice.
 
