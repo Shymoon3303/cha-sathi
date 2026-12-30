@@ -17,6 +17,7 @@ export default function Docs() {
   const sections = [
     ['overview', t('চা-সাথী কী', 'What Cha-Sathi is'), <>
       <p>{t('চা শ্রমিকের কাজ, মজুরি ও সমস্যার কথা লিখে রাখার এবং সমাধান পর্যন্ত খোঁজ রাখার ব্যবস্থা। শ্রমিক নিজে লিখে বা মুখে বলে জানাতে পারেন। ফোন না থাকলে এনজিও কর্মী তাঁর হয়ে লেখেন। অ্যাডমিন যাচাই করেন, আর সমাধান হয়েছে কি না তা শেষে শ্রমিকই বলেন।', 'A way to record tea workers’ work, wages and problems, and follow each one until it is settled. Workers can write or speak for themselves. An NGO worker records for anyone without a phone. An admin checks each case, and the worker has the last word on whether it is really solved.')}</p>
+      <p><strong>{t('লক্ষ্য: SDG ৮ (শোভন কাজ), টার্গেট ৮.৮। শ্রমিকের অধিকার ও নিরাপদ কাজের পরিবেশ।', 'Goal: SDG 8 (Decent Work), target 8.8. Labour rights and safe working environments.')}</strong></p>
       <dl className="grid gap-4 md:grid-cols-3">{[
         [roles.worker, t('কেজি দিলে পাওনা নিজে হিসাব হয়, মাসের প্রমাণ ফাইল ছাপা যায়, মুখে বলে অভিযোগ, কেসের খোঁজ, সমাধানে হ্যাঁ বা না।', 'Pay worked out from kilos, a monthly evidence file, complaints by voice, case tracking, and a yes or no when a case is marked solved.')],
         [roles.ngo, t('সম্মতি নিয়ে নিবন্ধন, কার্ড ও পিন, অন্যের হয়ে মজুরি ও অভিযোগ লেখা, নাম গোপন রেখে অভিযোগ।', 'Registration with consent, cards and PINs, recording wages and complaints for others, and anonymous complaints.')],

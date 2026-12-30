@@ -1,6 +1,6 @@
 # চা-সাথী (Cha-Sathi)
 
-A welfare and accountability platform for tea workers in Bangladesh. Hackathon prototype, SDG 8.
+A welfare and accountability platform for tea workers in Bangladesh. Hackathon prototype for SDG 8 (Decent Work and Economic Growth), **target 8.8**: labour rights and safe working environments.
 Workers record their work and pay, report problems in writing or by voice, and have the last word on whether a problem is solved. An NGO worker does the same for anyone without a phone. An admin checks each case.
 
 **All names, gardens, amounts and cases in this project are fictional.**
