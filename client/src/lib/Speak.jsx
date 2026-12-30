@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useLang } from './i18n.jsx';
 import { useApp } from './store.jsx';
@@ -23,16 +23,30 @@ export function SpeakButton({ text }) {
   const { say } = useApp();
   const voice = useVoice(lang);
   const [on, setOn] = useState(false);
+  const speech = useRef(null); // kept here, or some browsers drop the speech halfway
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Without a voice for this language the button could only fail, so it is not shown.
+  if (!voice) return null;
+
+  const stop = () => { clearTimeout(timer.current); speech.current = null; speechSynthesis.cancel(); setOn(false); };
   const press = () => {
-    if (on) { speechSynthesis.cancel(); return setOn(false); }
-    // A voice for another language would read Bengali as noise, so say so instead.
-    if (!voice) return say(t('এই ব্রাউজারে বাংলা কণ্ঠ নেই। Microsoft Edge বা Android ফোনে খুলে দেখুন।', 'This browser has no voice for this language. Try Microsoft Edge or an Android phone.'), true);
+    if (on) return stop();
     const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice; u.lang = voice.lang; u.rate = 0.9;
-    u.onend = u.onerror = () => setOn(false);
-    speechSynthesis.cancel();
+    u.voice = voice; u.lang = voice.lang.replace('_', '-'); u.rate = 0.9;
+    const mine = (fn) => () => { if (speech.current === u) fn(); };
+    const failed = mine(() => { stop(); say(t('এই ফোন বা ব্রাউজারে পড়ে শোনানো গেল না।', 'This phone or browser could not read it aloud.'), true); });
+    u.onstart = mine(() => clearTimeout(timer.current));
+    u.onend = mine(() => { speech.current = null; setOn(false); });
+    u.onerror = failed;
+    speech.current = u;
+    // Cancelling just before speaking makes some browsers skip the new speech, so only do it when needed.
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    speechSynthesis.resume();
     speechSynthesis.speak(u);
     setOn(true);
+    timer.current = setTimeout(failed, 5000); // never started: say so instead of staying silent
   };
   return <button type="button" className="btn btn-main" onClick={press}>{on ? <VolumeX size={22} aria-hidden /> : <Volume2 size={22} aria-hidden />}{on ? t('থামান', 'Stop') : t('পড়ে শোনান', 'Read it to me')}</button>;
 }
