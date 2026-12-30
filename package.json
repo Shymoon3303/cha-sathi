@@ -5,7 +5,7 @@
   "description": "Community-based tea worker welfare and accountability platform (hackathon prototype)",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "workspaces": [
     "server",

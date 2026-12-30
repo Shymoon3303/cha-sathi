@@ -10,7 +10,7 @@ Workers record their work and pay, report problems in writing or by voice, and h
 
 ## Run it
 
-You need Node.js 20 or newer. There is no database to install: without `DATABASE_URL` the app runs a built-in PostgreSQL (PGlite). Run these one at a time in this folder:
+You need Node.js 22 or newer. There is no database to install: without `DATABASE_URL` the app runs a built-in PostgreSQL (PGlite). Run these one at a time in this folder:
 
 ```
 npm install
