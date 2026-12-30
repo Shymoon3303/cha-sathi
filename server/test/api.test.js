@@ -125,6 +125,25 @@ test('the worker says whether a solved case is really solved', async () => {
   assert.equal(await answer(worker, false), 'already_answered');
 });
 
+test('a new case left unopened too long is counted as late, sooner when it is urgent', async () => {
+  const count = async () => (await call(admin, 'GET', '/admin/dashboard')).body.overdue;
+  const before = await count();
+  const add = async (priority, daysOld) => {
+    const c = item('welfare', { case_code: code(), garden_id: gardens[0].id, category: 'water', description: 'নলকূপ নষ্ট', priority });
+    await sync([c]);
+    await query(`UPDATE welfare_reports SET created_at = now() - $2 * interval '1 day' WHERE id = $1`, [c.client_id, daysOld]);
+    return `/cases/welfare/${c.client_id}`;
+  };
+  await add('normal', 2.9);
+  await add('urgent', 0.9);
+  assert.equal(await count(), before, 'still within the limit');
+  const late = await add('normal', 3.1);
+  await add('urgent', 1.1);
+  assert.equal(await count(), before + 2);
+  await call(admin, 'POST', `${late}/status`, { status: 'under_review' });
+  assert.equal(await count(), before + 1, 'opening it clears the alert');
+});
+
 test('sample wages look like real ones: six days come to about 1,100 taka', async () => {
   const { wages } = (await call(worker, 'GET', '/my/data')).body;
   const rows = wages.filter((x) => x.work_date.slice(0, 7) === wages[0].work_date.slice(0, 7));

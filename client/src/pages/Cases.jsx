@@ -7,13 +7,16 @@ import { categoryOf, kindLabel, priorities, roles, statuses } from '../lib/label
 import { CaseList, Choices, Field, Loading, Notice, Page, Slip, Status, TopicTile, Waiting, useError, useLoad, useWork } from '../ui.jsx';
 import { VoicePlayer } from '../lib/Voice.jsx';
 import { WageSum } from './Ngo.jsx';
+import { isOverdue } from '../../../shared/overdue.js';
 
 const groups = {
   open: [['চলমান', 'Open'], (c) => !['resolved', 'unresolved'].includes(c.status)],
   closed: [['শেষ হয়েছে', 'Closed'], (c) => ['resolved', 'unresolved'].includes(c.status)],
   waiting: [['পর্যালোচনা বাকি', 'Not reviewed'], (c) => c.status === 'submitted'],
+  overdue: [['দেরি হচ্ছে', 'Late'], (c) => isOverdue(c)],
   all: [['সব', 'All'], () => true],
 };
+const adminOnly = ['waiting', 'overdue'];
 
 export function Cases() {
   const { user } = useApp();
@@ -30,9 +33,9 @@ function RemoteCases() {
 function CaseBrowser({ cases }) {
   const { t } = useLang();
   const { user } = useApp();
-  const [group, setGroup] = useState(new URLSearchParams(location.search).get('show') === 'waiting' ? 'waiting' : 'open');
+  const [group, setGroup] = useState(() => { const show = new URLSearchParams(location.search).get('show'); return user.role === 'admin' && adminOnly.includes(show) ? show : 'open'; });
   const [find, setFind] = useState('');
-  const options = Object.fromEntries(Object.entries(groups).filter(([k]) => k !== 'waiting' || user.role === 'admin').map(([k, v]) => [k, v[0]]));
+  const options = Object.fromEntries(Object.entries(groups).filter(([k]) => !adminOnly.includes(k) || user.role === 'admin').map(([k, v]) => [k, v[0]]));
   const test = groups[group][1];
   const rows = cases.filter((c) => test(c) && c.case_code.toLowerCase().includes(find.trim().toLowerCase()));
   return <Page title={user.role === 'worker' ? t('আমার কেস', 'My cases') : user.role === 'admin' ? t('অভিযোগ ব্যবস্থাপনা', 'Case management') : t('কেস', 'Cases')}>

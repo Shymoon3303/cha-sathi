@@ -4,13 +4,14 @@ import { query, tx } from './db.js';
 import { audit } from './auth.js';
 import { HttpError } from './errors.js';
 import { jointMinimum, minShort } from '../../shared/wage.js';
+import { isOverdue } from '../../shared/overdue.js';
 
 const all = (part) => `(SELECT ${part}, 'complaint' AS kind FROM complaints UNION ALL SELECT ${part}, 'welfare' AS kind FROM welfare_reports)`;
 
 /** Totals only. Nothing here can identify a worker. */
 export async function dashboard() {
   const cols = 'garden_id, category, status, created_at, first_reviewed_at, closed_at, assigned_to';
-  const [totals, byStatus, byCategory, byGarden, wages, workers, joint] = await Promise.all([
+  const [totals, byStatus, byCategory, byGarden, wages, workers, joint, unopened] = await Promise.all([
     query(`SELECT count(*)::int AS total,
       (avg(EXTRACT(EPOCH FROM first_reviewed_at - created_at)) / 3600)::float8 AS hours_to_review,
       (avg(EXTRACT(EPOCH FROM closed_at - created_at)) / 86400)::float8 AS days_to_close
@@ -29,6 +30,7 @@ export async function dashboard() {
       FROM wage_records r JOIN workers w ON w.id = r.worker_id JOIN tea_gardens g ON g.id = w.garden_id
       WHERE r.difference >= $1 GROUP BY g.id, g.name, g.name_en, to_char(r.work_date, 'YYYY-MM')
       HAVING count(DISTINCT r.worker_id) >= $2 ORDER BY month DESC, workers DESC LIMIT 6`, [minShort, jointMinimum]),
+    query(`SELECT status, priority, created_at FROM ${all('status, priority, created_at')} c WHERE status = 'submitted'`),
   ]);
   return {
     ...totals.rows[0],
@@ -38,6 +40,7 @@ export async function dashboard() {
     wages: wages.rows[0],
     workers: workers.rows[0].n,
     joint: joint.rows,
+    overdue: unopened.rows.filter((c) => isOverdue(c)).length,
   };
 }
 

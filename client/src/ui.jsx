@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowLeft, Banknote, Check, CheckCircle2, Clock, CloudOf
 import { useLang } from './lib/i18n.jsx';
 import { useApp } from './lib/store.jsx';
 import { categoryOf, errorText, kindLabel, priorities, statuses } from './lib/labels.js';
+import { daysWaiting, isOverdue } from '../../shared/overdue.js';
 
 export function Logo({ className = '' }) {
   const { t } = useLang();
@@ -100,15 +101,18 @@ export function Waiting() {
 }
 
 export function CaseList({ cases, empty }) {
-  const { t, date, pick } = useLang();
+  const { t, num, date, pick } = useLang();
+  const { user } = useApp();
+  const late = (c) => user.role === 'admin' && isOverdue(c); // only the admin can act on it
   if (!cases.length) return <Empty>{empty}</Empty>;
-  return <ul className="panel divide-y divide-line overflow-hidden">{cases.map((c) => <li key={c.id}>
+  return <ul className="panel divide-y divide-line overflow-hidden">{cases.map((c) => <li key={c.id} className={late(c) ? 'border-l-[6px] border-l-alarm bg-t-rose' : ''}>
     <Link to={`/app/cases/${c.kind}/${c.id}`} className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 px-4 py-4 -outline-offset-2 hover:bg-mist sm:grid-cols-[auto_1fr_auto]">
       <TopicTile category={c.category} />
       <span className="min-w-0"><span className="text-lg font-bold">{t(...categoryOf(c.kind, c.category))}
         {c.priority !== 'normal' && <span className="ml-2 font-semibold text-alarm">{t(...priorities[c.priority])}</span>}</span>
         {c.voice && <Volume2 size={18} className="ml-2 inline text-soft" aria-label={t('ভয়েস বার্তা আছে', 'Has a voice message')} />}
-        <span className="block text-[15px] text-soft">{c.case_code}, {pick(c, 'garden')}, {date(c.created_at)}</span></span>
+        <span className="block text-[15px] text-soft">{c.case_code}, {pick(c, 'garden')}, {date(c.created_at)}</span>
+        {late(c) && <span className="mt-1 flex items-center gap-1.5 font-bold text-alarm"><Clock size={18} aria-hidden />{t(`${num(daysWaiting(c))} দিন ধরে কেউ দেখেননি`, `Not opened for ${daysWaiting(c)} days`)}</span>}</span>
       <span className="max-sm:col-start-2">{c.pending ? <Waiting /> : <Status value={c.status} />}</span>
     </Link></li>)}</ul>;
 }

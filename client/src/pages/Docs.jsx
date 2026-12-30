@@ -21,7 +21,7 @@ export default function Docs() {
       <dl className="grid gap-4 md:grid-cols-3">{[
         [roles.worker, t('কেজি দিলে পাওনা নিজে হিসাব হয়, মাসের প্রমাণ ফাইল ছাপা যায়, মুখে বলে অভিযোগ, কেসের খোঁজ, সমাধানে হ্যাঁ বা না।', 'Pay worked out from kilos, a monthly evidence file, complaints by voice, case tracking, and a yes or no when a case is marked solved.')],
         [roles.ngo, t('সম্মতি নিয়ে নিবন্ধন, কার্ড ও পিন, অন্যের হয়ে মজুরি ও অভিযোগ লেখা, নাম গোপন রেখে অভিযোগ।', 'Registration with consent, cards and PINs, recording wages and complaints for others, and anonymous complaints.')],
-        [roles.admin, t('মজুরির হার ঠিক করা, কেস যাচাই, যৌথ মজুরি সমস্যার সতর্কতা, ড্যাশবোর্ড ও কার্যবিবরণী।', 'Setting wage rates, reviewing cases, joint wage alerts, a dashboard and an audit log.')],
+        [roles.admin, t('মজুরির হার ঠিক করা, কেস যাচাই, যৌথ মজুরি সমস্যার সতর্কতা, দেরি হওয়া কেসের সতর্কতা, ড্যাশবোর্ড ও কার্যবিবরণী।', 'Setting wage rates, reviewing cases, joint wage alerts, late-case alerts, a dashboard and an audit log.')],
       ].map(([role, text]) => <div key={role[1]} className="rounded-2xl bg-t-green p-5"><dt className="text-xl font-bold">{t(...role)}</dt><dd className="mt-1">{text}</dd></div>)}</dl>
       <p>{t('শ্রমিক ও এনজিও কর্মীর প্যানেল ইন্টারনেট ছাড়াও চলে। তথ্য ফোনে তালাবদ্ধ থাকে, সংযোগ এলে নিজে থেকে যায়।', 'The worker and NGO panels work without internet. Records stay encrypted on the device and are sent when there is a connection.')}</p></>],
     ['demo', t('নমুনা লগইন', 'Demo logins'), config.accounts?.length ? <>

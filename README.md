@@ -34,7 +34,7 @@ Open http://localhost:4000. If Windows PowerShell blocks `npm`, type `npm.cmd` i
 
 **NGO worker:** register workers with consent; issue cards and PINs; record wages, complaints and welfare problems for others; anonymous complaints; print case slips and evidence files; enter a worker's yes or no.
 
-**Admin:** set wage rates; dashboard; joint wage alerts; review, verify, refer and close cases; see names only by giving a reason; audit log; users.
+**Admin:** set wage rates; dashboard; joint wage alerts; late-case alerts (new cases not opened for 3 days, or 1 day if urgent); review, verify, refer and close cases; see names only by giving a reason; audit log; users.
 
 **Everywhere:** worker and NGO panels work without internet and sync on their own; no duplicates; encrypted on the device; Bengali and English; phone and computer.
 

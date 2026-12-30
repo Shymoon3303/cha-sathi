@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Hourglass, Users as UsersIcon, UsersRound, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Hourglass, Users as UsersIcon, UsersRound, XCircle } from 'lucide-react';
 import { useLang } from '../lib/i18n.jsx';
 import { useApp } from '../lib/store.jsx';
 import { today } from './Ngo.jsx';
 import { auditActions, roles, statuses } from '../lib/labels.js';
 import { isShort } from '../../../shared/wage.js';
+import { waitLimit } from '../../../shared/overdue.js';
 import { Banner, Empty, Field, Loading, Page, Stat, useError, useLoad, useWork } from '../ui.jsx';
 
 // Fixed colour per topic, in an order checked for colour-blind readers. Labels always sit beside them.
@@ -54,6 +55,10 @@ export function Dashboard() {
   const card = 'panel p-5 md:p-6';
   return <Page><Banner title={t('অ্যাডমিন প্যানেল', 'Admin panel')}><p className="mt-2 max-w-[40ch] text-xl text-[#DDF0CF]">{waiting ? t(`${num(waiting)}টি নতুন কেস পর্যালোচনার অপেক্ষায়`, `${num(waiting)} new cases are waiting for review`) : t('সব নতুন কেস দেখা হয়েছে', 'Every new case has been looked at')}</p>
       {waiting > 0 && <Link className="btn mt-4 bg-bud text-deep hover:bg-white" to="/app/cases?show=waiting">{t('পর্যালোচনা শুরু করুন', 'Start reviewing')}</Link>}</Banner>
+    {d.overdue > 0 && <section className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-2xl border-2 border-alarm/40 bg-t-rose p-5 md:p-6"><Clock size={36} className="text-alarm" aria-hidden />
+      <div className="mr-auto min-w-0"><h2 className="text-xl font-extrabold text-alarm">{t(`${num(d.overdue)}টি কেস দেখতে দেরি হচ্ছে`, d.overdue === 1 ? '1 case is waiting too long' : `${d.overdue} cases are waiting too long`)}</h2>
+        <p>{t(`${num(waitLimit.normal)} দিনের বেশি কেউ দেখেননি। অতি জরুরি হলে ${num(waitLimit.urgent)} দিন।`, `Not opened for more than ${waitLimit.normal} days, or ${waitLimit.urgent} day if urgent.`)}</p></div>
+      <Link className="btn btn-main" to="/app/cases?show=overdue">{t('কেসগুলো দেখুন', 'See these cases')}</Link></section>}
     {d.joint.length > 0 && <section className="mt-6 rounded-2xl border-2 border-alarm/40 bg-t-rose p-5 md:p-6"><h2 className="flex items-center gap-3 text-xl font-extrabold text-alarm"><UsersRound size={30} aria-hidden />{t('যৌথ সমস্যা: এক বাগানে অনেকের মজুরি কম', 'Joint problem: many workers short in one garden')}</h2>
       <ul className="mt-3 divide-y divide-alarm/20">{d.joint.map((j) => <li key={j.name + j.month} className="flex flex-wrap items-baseline justify-between gap-x-6 py-3"><span className="text-lg"><strong>{pick(j, 'name')}</strong>, {month(j.month)}</span><span className="text-lg">{t(`${num(j.workers)} জন শ্রমিক, মোট `, `${num(j.workers)} workers, `)}<strong className="text-2xl text-alarm">{money(j.total)}</strong>{t(' কম', ' short in total')}</span></li>)}</ul>
       <p className="mt-2 text-[15px]">{t('জানানো হিসাব, প্রমাণিত নয়। ৫ জনের কম হলে দেখানো হয় না, যাতে কাউকে চেনা না যায়।', 'As reported, not proven. Groups under 5 are not shown, so no one can be singled out.')}</p></section>}
