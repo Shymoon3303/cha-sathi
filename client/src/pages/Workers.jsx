@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { FileText, IdCard, Printer, UserPlus } from 'lucide-react';
+import { FileText, IdCard, Mail, Printer, UserPlus } from 'lucide-react';
 import { useLang } from '../lib/i18n.jsx';
 import { useApp } from '../lib/store.jsx';
 import { Avatar, CaseList, Empty, Logo, Field, Notice, Page, Waiting, useError, useWork } from '../ui.jsx';
@@ -78,7 +78,8 @@ export function WorkerDetail() {
       <Field label={t('নাম', 'Name')}>{(p) => <input {...p} required maxLength="120" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />}</Field>
       <Field label={t('ফোন', 'Phone')} optional>{(p) => <input {...p} type="tel" maxLength="20" value={edit.phone} onChange={(e) => setEdit({ ...edit, phone: e.target.value })} />}</Field>
       <div className="flex gap-3"><button className="btn btn-main">{t('বদল জমা রাখুন', 'Save changes')}</button><button type="button" className="btn btn-line" onClick={() => setEdit(null)}>{t('থাক', 'Cancel')}</button></div></form>}
-    <div className="mb-3 mt-10 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold">{t('মজুরির ইতিহাস', 'Wage history')}</h2>{wages.length > 0 && <Link className="btn btn-line" to={`/app/evidence?worker=${id}`}><FileText size={20} aria-hidden />{t('প্রমাণ ফাইল', 'Evidence file')}</Link>}</div>
+    <div className="mb-3 mt-10 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-bold">{t('মজুরির ইতিহাস', 'Wage history')}</h2>{wages.length > 0 && <div className="flex flex-wrap gap-3"><Link className="btn btn-line" to={`/app/evidence?worker=${id}`}><FileText size={20} aria-hidden />{t('প্রমাণ ফাইল', 'Evidence file')}</Link>
+      {wages.some(isShort) && <Link className="btn btn-line" to={`/app/letter?worker=${id}`}><Mail size={20} aria-hidden />{t('অভিযোগপত্র বানান', 'Make a complaint letter')}</Link>}</div>}</div>
     {wages.length ? <div className="panel overflow-x-auto"><table className="w-full min-w-[30rem] text-left tabular-nums"><thead className="border-b border-line text-soft"><tr>{[t('তারিখ', 'Date'), t('কাজ', 'Work'), t('পাওয়ার কথা', 'Expected'), t('পেয়েছেন', 'Received'), t('পার্থক্য', 'Difference')].map((h, i) => <th key={h} className={`px-4 py-3 font-semibold ${i > 1 ? 'text-right' : ''}`}>{h}</th>)}</tr></thead>
       <tbody className="divide-y divide-line">{wages.map((x) => <tr key={x.id}><td className="px-4 py-3">{date(x.work_date)}</td><td className="px-4 py-3">{work(x)}</td><td className="px-4 py-3 text-right">{money(x.expected_amount)}</td><td className="px-4 py-3 text-right">{money(x.received_amount)}</td><td className={`px-4 py-3 text-right font-semibold ${isShort(x) ? 'text-alarm' : ''}`}>{money(x.difference)}</td></tr>)}</tbody></table></div>
       : <Empty>{t('এখনও কোনো মজুরি লেখা হয়নি।', 'No wages recorded yet.')}</Empty>}

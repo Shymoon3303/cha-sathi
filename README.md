@@ -30,9 +30,9 @@ Open http://localhost:4000. If Windows PowerShell blocks `npm`, type `npm.cmd` i
 
 ## Features
 
-**Tea worker:** sign in with a card and PIN; enter kilos plucked and see the pay worked out; monthly totals, read aloud; a printable evidence file; problems reported by picture, voice or text; keep a report from the NGO worker; follow each case and answer yes or no when it is marked solved; services and helplines; erase name and phone.
+**Tea worker:** sign in with a card and PIN; enter kilos plucked and see the pay worked out; monthly totals, read aloud; a printable evidence file; a ready-to-sign complaint letter to the labour inspection office (DIFE), in Bengali and read aloud before signing; problems reported by picture, voice or text; keep a report from the NGO worker; follow each case and answer yes or no when it is marked solved; services and helplines; erase name and phone.
 
-**NGO worker:** register workers with consent; issue cards and PINs; record wages, complaints and welfare problems for others; anonymous complaints; print case slips and evidence files; enter a worker's yes or no.
+**NGO worker:** register workers with consent; issue cards and PINs; record wages, complaints and welfare problems for others; anonymous complaints; print case slips, evidence files and complaint letters; enter a worker's yes or no.
 
 **Admin:** set wage rates; dashboard; joint wage alerts; late-case alerts (new cases not opened for 3 days, or 1 day if urgent); review, verify, refer and close cases; see names only by giving a reason; audit log; users.
 
@@ -130,7 +130,7 @@ Phone or computer                         Server
 ```
 
 - `shared/wage.js`: the pay formula, the 1 taka rounding rule and the joint-alert minimum.
-- `client/src/pages/`: `Worker.jsx`, `Ngo.jsx` and `Admin.jsx` are the three panels. `Cases.jsx`, `Evidence.jsx` and `Docs.jsx` are shared.
+- `client/src/pages/`: `Worker.jsx`, `Ngo.jsx` and `Admin.jsx` are the three panels. `Cases.jsx`, `Evidence.jsx`, `Letter.jsx` and `Docs.jsx` are shared.
 - `client/src/lib/`: `store.jsx` (sign-in, offline queue, sync), `vault.js` (encryption), `Voice.jsx` (recording), `Speak.jsx` (reading aloud).
 - `server/src/`: `sync.js` (every record from the field), `cases.js` (who sees what, which status follows which), `rates.js`, `admin.js`, `schema.sql`.
 
@@ -148,6 +148,7 @@ Phone or computer                         Server
 ## Limitations
 
 - It cannot force an employer to pay, and a shortfall is not proof of wrongdoing. The evidence file is a copy of what was entered, not a verified document.
+- The complaint letter is a draft built from those figures. It quotes no law or deadline, has not been checked by a lawyer or DIFE, and the app does not send it anywhere.
 - A saved wage record cannot be changed or deleted.
 - The NGO worker who takes an anonymous complaint still knows who made it, and the description itself may give someone away.
 - A 6-digit PIN is short. A skilled person holding the phone could break it in time.

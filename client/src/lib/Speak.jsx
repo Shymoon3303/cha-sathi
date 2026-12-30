@@ -18,10 +18,11 @@ function useVoice(lang) {
 }
 
 /** Reads one short text aloud with the device's own voice. Nothing is sent anywhere by this app. */
-export function SpeakButton({ text }) {
+/** `voiceLang` is for text that does not follow the screen's language, like the Bengali letter. */
+export function SpeakButton({ text, voiceLang }) {
   const { t, lang } = useLang();
   const { say } = useApp();
-  const voice = useVoice(lang);
+  const voice = useVoice(voiceLang || lang);
   const [on, setOn] = useState(false);
   const speech = useRef(null); // kept here, or some browsers drop the speech halfway
   const timer = useRef(null);

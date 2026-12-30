@@ -144,6 +144,19 @@ test('a new case left unopened too long is counted as late, sooner when it is ur
   assert.equal(await count(), before + 1, 'opening it clears the alert');
 });
 
+test('a complaint letter states only days that were really short, with exact totals', async () => {
+  const { letterFacts } = await import('../../shared/letter.js');
+  const { wages } = (await call(worker, 'GET', '/my/data')).body;
+  const month = wages[0].work_date.slice(0, 7);
+  const facts = letterFacts(wages.filter((w) => w.work_date.startsWith(month)));
+  assert.deepEqual([facts.days.length, facts.due, facts.received, facts.short], [2, 374, 94, 280]);
+  assert.ok(facts.days[0].work_date < facts.days[1].work_date, 'oldest first');
+  const rounding = { work_date: '2026-12-01', expected_amount: 162.61, received_amount: 162, difference: 0.61 };
+  const odd = { work_date: '2026-12-02', expected_amount: 162.61, received_amount: 120.1, difference: 42.51 };
+  assert.deepEqual(letterFacts([rounding]).days, []);
+  assert.equal(letterFacts([odd, { ...odd, work_date: '2026-12-03' }, rounding]).short, 85.02);
+});
+
 test('sample wages look like real ones: six days come to about 1,100 taka', async () => {
   const { wages } = (await call(worker, 'GET', '/my/data')).body;
   const rows = wages.filter((x) => x.work_date.slice(0, 7) === wages[0].work_date.slice(0, 7));

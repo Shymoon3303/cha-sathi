@@ -10,6 +10,7 @@ import Login from './pages/Login.jsx';
 import Shell from './pages/Shell.jsx';
 import { WorkerHome, MyWages, Report, Health, Profile } from './pages/Worker.jsx';
 import { Evidence } from './pages/Evidence.jsx';
+import { Letter } from './pages/Letter.jsx';
 import { NgoHome, Sync, WageForm, CaseForm } from './pages/Ngo.jsx';
 import { Workers, WorkerForm, WorkerDetail } from './pages/Workers.jsx';
 import { Cases, CaseDetail } from './pages/Cases.jsx';
@@ -21,6 +22,7 @@ const panels = {
     <Route path="wages" element={<MyWages />} />
     <Route path="wage" element={<WageForm />} />
     <Route path="evidence" element={<Evidence />} />
+    <Route path="letter" element={<Letter />} />
     <Route path="report" element={<Report />} />
     <Route path="health" element={<Health />} />
     <Route path="profile" element={<Profile />} />
@@ -33,6 +35,7 @@ const panels = {
     <Route path="workers/:id" element={<WorkerDetail />} />
     <Route path="wage" element={<WageForm />} />
     <Route path="evidence" element={<Evidence />} />
+    <Route path="letter" element={<Letter />} />
     <Route path="complaint" element={<CaseForm key="c" kind="complaint" />} />
     <Route path="welfare" element={<CaseForm key="w" kind="welfare" />} />
     <Route path="sync" element={<Sync />} />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Banknote, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleHelp, HeartPulse, MapPin, FileText, Megaphone, Phone, Plus, Wallet } from 'lucide-react';
+import { AlertTriangle, Banknote, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleHelp, HeartPulse, MapPin, FileText, Mail, Megaphone, Phone, Plus, Wallet } from 'lucide-react';
 import { useLang } from '../lib/i18n.jsx';
 import { useApp } from '../lib/store.jsx';
 import { newCaseCode } from '../lib/vault.js';
@@ -82,7 +82,8 @@ export function MyWages() {
     {open.map((r) => <div key={r.id} className="mb-5 flex flex-wrap items-center gap-4 rounded-2xl bg-t-rose p-5"><AlertTriangle size={34} className="text-alarm" aria-hidden />
       <div className="mr-auto min-w-0"><p className="text-xl font-extrabold text-alarm">{t(`${date(r.work_date)} তারিখে ${money(r.difference)} কম`, `${money(r.difference)} short on ${date(r.work_date)}`)}</p><p>{t('চাইলে এটি নিয়ে অভিযোগ করতে পারেন। আগে যাচাই হবে।', 'You can complain about this. It will be checked first.')}</p></div>
       <Link className="btn btn-main" to={`/app/report?topic=wage&wage=${r.id}`}>{t('অভিযোগ জানান', 'Complain')}</Link></div>)}
-    <div className="mb-5 flex flex-wrap items-end gap-3"><Field label={t('মাস বেছে নিন', 'Choose a month')} className="w-full max-w-xs">{(p) => <select {...p} value={month} onChange={(e) => setPicked(e.target.value)}>{months.keys.map((k) => <option key={k} value={k}>{months.name(k)}</option>)}</select>}</Field><SpeakButton text={speech(month, rows)} /><Link className="btn btn-line" to={`/app/evidence?month=${month}`}><FileText size={20} aria-hidden />{t('প্রমাণ ফাইল', 'Evidence file')}</Link></div>
+    <div className="mb-5 flex flex-wrap items-end gap-3"><Field label={t('মাস বেছে নিন', 'Choose a month')} className="w-full max-w-xs">{(p) => <select {...p} value={month} onChange={(e) => setPicked(e.target.value)}>{months.keys.map((k) => <option key={k} value={k}>{months.name(k)}</option>)}</select>}</Field><SpeakButton text={speech(month, rows)} /><Link className="btn btn-line" to={`/app/evidence?month=${month}`}><FileText size={20} aria-hidden />{t('প্রমাণ ফাইল', 'Evidence file')}</Link>
+      {rows.some(isShort) && <Link className="btn btn-line" to={`/app/letter?month=${month}`}><Mail size={20} aria-hidden />{t('অভিযোগপত্র বানান', 'Make a complaint letter')}</Link>}</div>
     <div className="panel overflow-hidden"><table className="w-full text-left tabular-nums"><thead className="bg-t-green text-[15px] md:text-base"><tr>
       <th className="px-3 py-3 md:px-5">{t('তারিখ', 'Date')}</th><th className="px-3 py-3 max-md:hidden">{t('কাজ', 'Work')}</th><th className="px-3 py-3 text-right">{t('পাওয়ার কথা', 'Expected')}</th><th className="px-3 py-3 text-right">{t('পেয়েছেন', 'Received')}</th><th className="px-3 py-3 text-right md:px-5">{t('কম', 'Short')}</th></tr></thead>
       <tbody className="divide-y divide-line">{rows.map((r) => <tr key={r.id}><td className="px-3 py-3.5 md:px-5">{new Date(`${r.work_date}T00:00`).toLocaleDateString(t('bn-BD', 'en-GB'), { day: 'numeric', month: 'short' })}<span className="block text-[14px] md:hidden">{work(r)}</span>{r.pending ? <span className="block"><Waiting /></span> : <span className="block text-[14px] text-soft">{r.by_ngo ? t('এনজিও কর্মী', 'NGO worker') : t('আপনি', 'You')}</span>}</td>
