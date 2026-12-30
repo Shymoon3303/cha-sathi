@@ -64,6 +64,10 @@
   .hero-pictures::after { background: linear-gradient(to right, #06402BD9 0%, #06402BCC 26%, #06402B99 40%, #06402B2E 52%, transparent 62%); }
 }
 
+/* Sign-in page: darker at the top, where the logo and the language button sit on the picture. */
+.login-shade { background: linear-gradient(to bottom, #06402BE6 0%, #06402BD9 5rem, #06402B40 13rem, #06402B26 100%); }
+@media (min-width: 1200px) { .login-shade { background: radial-gradient(28rem 18rem at 0% 0%, #06402BE6 20%, transparent), radial-gradient(18rem 11rem at 100% 0%, #06402BCC 20%, transparent), #06402B1F; } }
+
 /* The bottom of the picture goes soft and turns into the page colour, so there is no hard edge under it. */
 .hero-fade { position: absolute; inset: auto -2px 0; z-index: -10; height: 20rem; background: linear-gradient(to top, #F3F8EF 0%, #F3F8EFF2 14%, #F3F8EFCC 32%, #F3F8EF85 52%, #F3F8EF3D 72%, #F3F8EF0F 88%, transparent); }
 .hero-fade::before { content: ''; position: absolute; inset: 0; z-index: -1; backdrop-filter: blur(14px); -webkit-mask: linear-gradient(to top, #000 45%, transparent); mask: linear-gradient(to top, #000 45%, transparent); }

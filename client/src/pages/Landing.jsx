@@ -66,7 +66,7 @@ export default function Landing() {
         <div className="text-[#DCEBD5]"><p className="text-xl font-bold text-white">{t('টেকসই উন্নয়ন লক্ষ্য ৮', 'SDG 8')}</p><p>{t('শোভন কাজ ও অর্থনৈতিক প্রবৃদ্ধি', 'Decent work and economic growth')}</p>
           <p className="mt-4 text-[15px]">{t('হ্যাকাথনের জন্য তৈরি নমুনা। সব নাম, বাগান ও হিসাব কাল্পনিক।', 'A hackathon prototype. All names, gardens and amounts are fictional.')}</p>
           <p className="mt-3"><Link to="/docs" className="font-bold text-white underline underline-offset-4">{t('ডকুমেন্টেশন ও AI ব্যবহারের তথ্য', 'Documentation and AI disclosure')}</Link></p>
-          <p className="mt-2 text-[15px]">{t('চা শ্রমিকদের ছবি: ', 'Photos of tea workers: ')}{photos.map((p) => p.by).join(', ')}. {t('বাগানের ছবি: ', 'Garden photos: ')}Mosharraf Hossain, Sazzad Bin Jafor, Md Samsuzzoha Shayon. <Link to="/docs#pictures" className="underline">{t('ছবির উৎস ও লাইসেন্স', 'Picture sources and licences')}</Link></p></div></div>
+          <p className="mt-2 text-[15px]">{t('চা শ্রমিকদের ছবি: ', 'Photos of tea workers: ')}{photos.map((p) => p.by).join(', ')}. {t('বাগানের ছবি: ', 'Garden photos: ')}Mosharraf Hossain, Md Samsuzzoha Shayon. <Link to="/docs#pictures" className="underline">{t('ছবির উৎস ও লাইসেন্স', 'Picture sources and licences')}</Link></p></div></div>
     </footer>
   </>;
 }

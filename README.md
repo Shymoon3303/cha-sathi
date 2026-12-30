@@ -99,7 +99,7 @@ A new rate never changes records already saved. The formula lives in one file, `
   4. `worker-4.webp`: [TID 4967](https://commons.wikimedia.org/wiki/File:TID_4967.jpg), Madhabpur, Sreemangal, by Tanvirislamdip2610, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
   5. `worker-5.webp`: [Tea garden beauty](https://commons.wikimedia.org/wiki/File:Tea_garden_beauty.jpg), Sylhet region, by Taufik0, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 - To change a slider picture or the words over it, edit `client/src/lib/photos.js` and the files in `client/public/img`.
-- Garden photos, Unsplash License: [Mosharraf Hossain](https://unsplash.com/photos/i3W2OJRKsL0) (`valley.webp`), [Sazzad Bin Jafor](https://unsplash.com/photos/Tpbag2IJBMo) (`hill.webp`), [Md Samsuzzoha Shayon](https://unsplash.com/photos/2XBfNQD0i0Y) (`leaves.webp`).
+- Garden photos, Unsplash License: Mosharraf Hossain ([`valley.webp`](https://unsplash.com/photos/i3W2OJRKsL0); [`hill.webp` and `hill-wide.webp`](https://unsplash.com/photos/0cld8OL3hX0), Sreemangal, on the sign-in page, cropped and made a little warmer), [Md Samsuzzoha Shayon](https://unsplash.com/photos/2XBfNQD0i0Y) (`leaves.webp`).
 - Logo: drawn for this project.
 
 ## Put it online
