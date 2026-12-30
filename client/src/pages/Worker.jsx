@@ -10,6 +10,7 @@ import { Avatar, Banner, CaseList, Choices, Empty, Field, Page, Stat, Tile, Wait
 import { SlipDone, today } from './Ngo.jsx';
 import { SpeakButton } from '../lib/Speak.jsx';
 import { isShort } from '../../../shared/wage.js';
+import { helplineClips, monthClips, reportClips } from '../../../shared/voice.js';
 
 const sum = (rows, key) => rows.reduce((n, r) => n + Number(r[key]), 0);
 /** Wage records grouped by month, newest first. */
@@ -20,19 +21,15 @@ function useMonths() {
   return { keys, name, of: (k) => data.wages.filter((w) => w.work_date.startsWith(k)) };
 }
 
-/** The month in one or two spoken sentences. */
+/** What the read-aloud button needs for one month: recorded words in Bengali, a plain sentence in English. */
 function useMonthSpeech() {
-  const { t, num, month: name } = useLang();
-  const spoken = (n) => {
-    const paisa = Math.round(n * 100), taka = Math.floor(paisa / 100), rest = paisa % 100;
-    // No thousands comma: a voice may pause there or read two numbers.
-    return t(`${num(taka).replaceAll(',', '')} টাকা${rest ? ` ${num(rest)} পয়সা` : ''}`, `${taka} taka${rest ? ` and ${rest} paisa` : ''}`);
-  };
+  const { lang, month: name } = useLang();
+  const spoken = (n) => { const [taka, paisa] = n.toFixed(2).split('.').map(Number); return `${taka} taka${paisa ? ` and ${paisa} paisa` : ''}`; };
   return (key, rows) => {
-    const when = key === today().slice(0, 7) ? t('এই মাসে', 'This month') : t(`${name(key)} মাসে`, `In ${name(key)}`);
-    const short = sum(rows.filter(isShort), 'difference');
-    return `${when} ${t('আপনার পাওয়ার কথা', 'you should have received')} ${spoken(sum(rows, 'expected_amount'))}, ${t('পেয়েছেন', 'and you received')} ${spoken(sum(rows, 'received_amount'))}${t('।', '.')} ${short
-      ? t(`আপনি ${spoken(short)} কম পেয়েছেন।`, `You were paid ${spoken(short)} short.`) : t('কোনো টাকা কম পাননি।', 'Nothing was short.')}`;
+    const thisMonth = key === today().slice(0, 7);
+    const expected = sum(rows, 'expected_amount'), received = sum(rows, 'received_amount'), short = sum(rows.filter(isShort), 'difference');
+    if (lang === 'bn') return { clips: monthClips({ month: thisMonth ? null : key, expected, received, short }) };
+    return { text: `${thisMonth ? 'This month' : `In ${name(key)}`} you should have received ${spoken(expected)}, and you received ${spoken(received)}. ${short ? `You were paid ${spoken(short)} short.` : 'Nothing was short.'}` };
   };
 }
 
@@ -54,7 +51,7 @@ export function WorkerHome() {
   return <Page><Banner title={t(`স্বাগতম, ${user.name}!`, `Welcome, ${user.name}!`)}><p className="mt-2 text-xl text-[#DDF0CF]">{t('আপনার পাশে আছে চা-সাথী', 'Cha-Sathi is with you')}</p></Banner>
     {unanswered.map((c) => <Link key={c.id} to={`/app/cases/${c.kind}/${c.id}`} className="mt-5 flex items-center gap-4 rounded-2xl bg-t-sun p-5 hover:outline-3 hover:outline-amber/40"><CircleHelp size={36} className="shrink-0 text-amber" aria-hidden />
       <span><strong className="block text-xl">{t('সমস্যাটি কি সত্যিই মিটেছে?', 'Is this problem really solved?')}</strong>{t(...categoryOf(c.kind, c.category))}, {c.case_code}</span><span className="btn btn-main ml-auto shrink-0">{t('উত্তর দিন', 'Answer')}</span></Link>)}
-    {month && <section className="mt-8"><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-extrabold">{months.name(month)}</h2><SpeakButton text={speech(month, rows)} /></div><dl className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+    {month && <section className="mt-8"><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-extrabold">{months.name(month)}</h2><SpeakButton {...speech(month, rows)} /></div><dl className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
       <Stat icon={BriefcaseBusiness} tone="sky" label={t('লেখা কাজের দিন', 'Days recorded')} value={t(`${num(days)} দিন`, `${num(days)}`)} />
       <Stat icon={Wallet} tone="peach" label={t('পাওয়ার কথা', 'Expected')} value={money(sum(rows, 'expected_amount'))} />
       <Stat icon={CheckCircle2} tone="green" label={t('পেয়েছেন', 'Received')} value={money(sum(rows, 'received_amount'))} />
@@ -82,7 +79,7 @@ export function MyWages() {
     {open.map((r) => <div key={r.id} className="mb-5 flex flex-wrap items-center gap-4 rounded-2xl bg-t-rose p-5"><AlertTriangle size={34} className="text-alarm" aria-hidden />
       <div className="mr-auto min-w-0"><p className="text-xl font-extrabold text-alarm">{t(`${date(r.work_date)} তারিখে ${money(r.difference)} কম`, `${money(r.difference)} short on ${date(r.work_date)}`)}</p><p>{t('চাইলে এটি নিয়ে অভিযোগ করতে পারেন। আগে যাচাই হবে।', 'You can complain about this. It will be checked first.')}</p></div>
       <Link className="btn btn-main" to={`/app/report?topic=wage&wage=${r.id}`}>{t('অভিযোগ জানান', 'Complain')}</Link></div>)}
-    <div className="mb-5 flex flex-wrap items-end gap-3"><Field label={t('মাস বেছে নিন', 'Choose a month')} className="w-full max-w-xs">{(p) => <select {...p} value={month} onChange={(e) => setPicked(e.target.value)}>{months.keys.map((k) => <option key={k} value={k}>{months.name(k)}</option>)}</select>}</Field><SpeakButton text={speech(month, rows)} /><Link className="btn btn-line" to={`/app/evidence?month=${month}`}><FileText size={20} aria-hidden />{t('প্রমাণ ফাইল', 'Evidence file')}</Link>
+    <div className="mb-5 flex flex-wrap items-end gap-3"><Field label={t('মাস বেছে নিন', 'Choose a month')} className="w-full max-w-xs">{(p) => <select {...p} value={month} onChange={(e) => setPicked(e.target.value)}>{months.keys.map((k) => <option key={k} value={k}>{months.name(k)}</option>)}</select>}</Field><SpeakButton {...speech(month, rows)} /><Link className="btn btn-line" to={`/app/evidence?month=${month}`}><FileText size={20} aria-hidden />{t('প্রমাণ ফাইল', 'Evidence file')}</Link>
       {rows.some(isShort) && <Link className="btn btn-line" to={`/app/letter?month=${month}`}><Mail size={20} aria-hidden />{t('অভিযোগপত্র বানান', 'Make a complaint letter')}</Link>}</div>
     <div className="panel overflow-hidden"><table className="w-full text-left tabular-nums"><thead className="bg-t-green text-[15px] md:text-base"><tr>
       <th className="px-3 py-3 md:px-5">{t('তারিখ', 'Date')}</th><th className="px-3 py-3 max-md:hidden">{t('কাজ', 'Work')}</th><th className="px-3 py-3 text-right">{t('পাওয়ার কথা', 'Expected')}</th><th className="px-3 py-3 text-right">{t('পেয়েছেন', 'Received')}</th><th className="px-3 py-3 text-right md:px-5">{t('কম', 'Short')}</th></tr></thead>
@@ -100,7 +97,7 @@ const topics = {
 };
 
 export function Report() {
-  const { t, date, money, pick } = useLang();
+  const { t, lang, date, money, pick } = useLang();
   const { user, data, record, say } = useApp();
   const why = useError();
   const from = new URLSearchParams(location.search);
@@ -124,7 +121,7 @@ export function Report() {
       scrollTo(0, 0);
     } catch (err) { say(why(err), true); }
   };
-  return <Page title={t('সমস্যা জানান', 'Report a problem')} intro={t('কোন বিষয়ে সমস্যা, ছবিতে চাপুন।', 'Tap the picture that fits your problem.')}>
+  return <Page title={t('সমস্যা জানান', 'Report a problem')} intro={t('কোন বিষয়ে সমস্যা, ছবিতে চাপুন।', 'Tap the picture that fits your problem.')} action={lang === 'bn' && <SpeakButton clips={reportClips} />}>
     <form onSubmit={submit} className="max-w-3xl space-y-7">
       <div role="radiogroup" aria-label={t('সমস্যার বিষয়', 'Type of problem')} className="grid grid-cols-2 gap-3 sm:grid-cols-4">{Object.entries(topics).map(([k, [, bn, en]]) => { const [Icon, tone] = topicLook(k); return <button key={k} type="button" role="radio" aria-checked={f.topic === k} onClick={() => put('topic')(k)}
         className={`rounded-2xl border-3 px-2 py-5 text-center text-lg font-bold leading-snug ${tones[tone][0]} ${f.topic === k ? 'border-garden' : 'border-transparent hover:border-leaf/50'}`}><Icon size={42} strokeWidth={1.8} className={`mx-auto mb-2 ${tones[tone][1]}`} aria-hidden />{t(bn, en)}</button>; })}</div>
@@ -139,7 +136,7 @@ export function Report() {
 }
 
 export function Health() {
-  const { t, pick } = useLang();
+  const { t, lang, pick } = useLang();
   const { data } = useApp();
   const [tab, setTab] = useState('health');
   const garden = data.gardens.find((g) => g.id === data.workers[0]?.garden_id);
@@ -154,7 +151,7 @@ export function Health() {
       <p className="mt-4 text-[15px] text-soft">{t('বাগানের এই তালিকা নমুনা তথ্য।', 'This garden list is sample data.')}</p>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-t-peach p-5"><p className="text-xl font-bold">{t('এখানে কোনো সমস্যা?', 'Something wrong here?')}</p><Link className="btn btn-main" to={`/app/report${topics[tabs[tab][2]] ? `?topic=${tabs[tab][2]}` : ''}`}>{t('সমস্যা জানান', 'Report it')}</Link></div>
     </section>
-      <section><h2 className="mb-3 text-2xl font-extrabold">{t('ফোন করুন', 'Numbers to call')}</h2><ul className="space-y-3">{calls.map(([n, text]) => <li key={n}><a href={`tel:${n}`} className="flex items-center gap-4 rounded-2xl bg-deep p-4 text-white hover:bg-garden"><Phone className="shrink-0 text-bud" aria-hidden /><span><strong className="text-2xl">{n}</strong><br />{text}</span></a></li>)}</ul></section></div>
+      <section><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-extrabold">{t('ফোন করুন', 'Numbers to call')}</h2>{lang === 'bn' && <SpeakButton clips={helplineClips} />}</div><ul className="space-y-3">{calls.map(([n, text]) => <li key={n}><a href={`tel:${n}`} className="flex items-center gap-4 rounded-2xl bg-deep p-4 text-white hover:bg-garden"><Phone className="shrink-0 text-bud" aria-hidden /><span><strong className="text-2xl">{n}</strong><br />{text}</span></a></li>)}</ul></section></div>
   </Page>;
 }
 

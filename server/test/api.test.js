@@ -1,6 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 // Set TEST_DATABASE_URL to run the same tests on a real PostgreSQL server. It will be wiped.
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || '';
@@ -155,6 +156,26 @@ test('a complaint letter states only days that were really short, with exact tot
   const odd = { work_date: '2026-12-02', expected_amount: 162.61, received_amount: 120.1, difference: 42.51 };
   assert.deepEqual(letterFacts([rounding]).days, []);
   assert.equal(letterFacts([odd, { ...odd, work_date: '2026-12-03' }, rounding]).short, 85.02);
+});
+
+test('reading aloud: amounts become the right recorded pieces, and every piece exists', async () => {
+  const { amountClips, monthClips, letterClips, caseClips, reportClips, helplineClips } = await import('../../shared/voice.js');
+  const { complaintCategories, welfareCategories, statuses } = await import('../../client/src/lib/labels.js');
+  const { clips } = JSON.parse(readFileSync(new URL('../../client/src/voice/bn.json', import.meta.url)));
+  assert.deepEqual(amountClips(1108.48), ['1k', '100', '8t', '48p']);
+  assert.deepEqual([amountClips(280), amountClips(500), amountClips(2000)], [['200', '80t'], ['500t'], ['2k', 'taka']]);
+  assert.deepEqual([amountClips(99999.99), amountClips(100000)], [['99k', '900', '99t', '99p'], ['overLakh']]);
+  assert.deepEqual([amountClips(0), amountClips(0.5), amountClips(0.1 + 0.2)], [['0t'], ['50p'], ['30p']]);
+  const said = [...reportClips, ...helplineClips, ...amountClips(100000)];
+  for (let taka = 0; taka < 1100; taka++) said.push(...amountClips(taka));
+  for (let n = 0; n < 100; n++) said.push(...amountClips(n * 1000 + n + n / 100));
+  for (let m = 1; m <= 12; m++) said.push(...monthClips({ month: `2026-${`${m}`.padStart(2, '0')}`, expected: 9, received: 9, short: 0 }));
+  for (let days = 1; days <= 31; days++) said.push(...letterClips({ month: `2026-${`${(days % 12) + 1}`.padStart(2, '0')}`, days, due: 374, received: 94, short: 280, named: days % 2 }));
+  for (const category of Object.keys({ ...complaintCategories, ...welfareCategories })) for (const status of Object.keys(statuses)) said.push(...caseClips({ category, status }, true));
+  said.push(...monthClips({ month: null, expected: 9, received: 1, short: 8 }), ...caseClips({ category: 'wage', status: 'resolved', worker_answer: 'yes', answered_role: 'worker' }));
+  assert.deepEqual([...new Set(said)].filter((c) => typeof c !== 'number' && !clips[c]), []);
+  assert.deepEqual(Object.keys(clips).filter((c) => !said.includes(c)), [], 'nothing recorded for no use');
+  assert.ok(!caseClips({ category: 'wage', status: 'resolved' }, false).includes('askYes'), 'no talk of buttons that are not on the screen');
 });
 
 test('sample wages look like real ones: six days come to about 1,100 taka', async () => {

@@ -16,7 +16,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api')) return;
   const key = e.request.mode === 'navigate' ? '/' : e.request;
   e.respondWith(caches.match(key).then((hit) => hit || fetch(e.request).then((res) => {
-    if (res.ok && url.pathname.startsWith('/img/')) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy))); }
+    if (res.ok && (url.pathname.startsWith('/img/') || url.pathname.endsWith('.mp3'))) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy))); }
     return res;
   })));
 });

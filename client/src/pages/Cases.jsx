@@ -4,6 +4,8 @@ import { useParams } from 'react-router-dom';
 import { useLang } from '../lib/i18n.jsx';
 import { useApp } from '../lib/store.jsx';
 import { categoryOf, kindLabel, priorities, roles, statuses } from '../lib/labels.js';
+import { SpeakButton } from '../lib/Speak.jsx';
+import { caseClips } from '../../../shared/voice.js';
 import { CaseList, Choices, Field, Loading, Notice, Page, Slip, Status, TopicTile, Waiting, useError, useLoad, useWork } from '../ui.jsx';
 import { VoicePlayer } from '../lib/Voice.jsx';
 import { WageSum } from './Ngo.jsx';
@@ -72,8 +74,9 @@ function RemoteCase({ kind, id, local }) {
 }
 
 function CaseView({ c, reload, offline }) {
-  const { t, date, time, pick } = useLang();
-  const { user } = useApp();
+  const { t, lang, date, time, pick } = useLang();
+  const { user, queue } = useApp();
+  const answering = queue.some((q) => q.type === 'case_answer' && q.status === 'pending' && q.payload?.case_id === c.id);
   const work = useWork();
   const facts = [
     [t('ধরন', 'Type'), `${t(...kindLabel[c.kind])}, ${t(...categoryOf(c.kind, c.category))}`],
@@ -89,6 +92,7 @@ function CaseView({ c, reload, offline }) {
   return <Page back="/app/cases" title={<span className="flex items-center gap-4"><TopicTile category={c.category} />{c.case_code}</span>} action={c.pending ? <Waiting /> : <Status value={c.status} />}>
     <div className="no-print space-y-8">
       {offline && <Notice>{t('সংযোগ নেই, তাই শেষবার পাওয়া তথ্য দেখানো হচ্ছে। ইতিহাস দেখতে সংযোগ লাগবে।', 'You are offline, so this is the last copy received. The history needs a connection.')}</Notice>}
+      {user.role === 'worker' && lang === 'bn' && <SpeakButton clips={caseClips(c, !c.worker_answer && !answering)} />}
       <Track status={c.status} />
       {user.role !== 'admin' && !c.pending && <Answer c={c} reload={reload} />}
       {user.role === 'admin' && c.worker_answer === 'no' && c.status !== 'resolved' && <Notice bad>{t('শ্রমিক জানিয়েছেন, আগের সমাধানে সমস্যা মেটেনি। কেসটি আবার দেখতে হবে।', 'The worker says the last fix did not solve it. This case needs another look.')}</Notice>}

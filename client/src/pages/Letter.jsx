@@ -6,6 +6,7 @@ import { useApp } from '../lib/store.jsx';
 import { SpeakButton } from '../lib/Speak.jsx';
 import { Empty, Field, Page, useError } from '../ui.jsx';
 import { letterFacts } from '../../../shared/letter.js';
+import { letterClips } from '../../../shared/voice.js';
 import { today } from './Ngo.jsx';
 
 // The letter goes to a government office, so it is always in Bengali, whatever language the screen is in.
@@ -13,11 +14,6 @@ const bn = (n, digits = 2) => Number(n).toLocaleString('bn-BD', { maximumFractio
 const taka = (n) => `${bn(n)} টাকা`;
 const dateBn = (d) => new Date(`${d}T00:00`).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' });
 const monthBn = (k) => new Date(`${k}-01T00:00`).toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' });
-/** For reading aloud: no thousands comma, and paisa said as paisa. */
-const spoken = (n) => {
-  const paisa = Math.round(n * 100), rest = paisa % 100;
-  return `${bn(Math.floor(paisa / 100)).replaceAll(',', '')} টাকা${rest ? ` ${bn(rest)} পয়সা` : ''}`;
-};
 
 /** A ready-to-sign letter about one month's short wages, built from the records already entered. */
 export function Letter() {
@@ -55,7 +51,7 @@ export function Letter() {
   const ofGarden = garden.name?.endsWith('বাগান') ? `${garden.name}ের` : `${garden.name}-এর`;
   const who = `${name ? `আমি ${name}, ` : 'আমি '}${ofGarden} একজন চা শ্রমিক। আমার কার্ড নম্বর ${worker.worker_code}।`;
   const asks = ['বাগানের হাজিরা ও মজুরির খাতার সঙ্গে এই হিসাব মিলিয়ে দেখা হোক।', 'হিসাব ঠিক হলে বাকি মজুরি পরিশোধের ব্যবস্থা করা হোক।', 'এই আবেদনের কারণে আমার কাজ বা মজুরির যেন কোনো ক্ষতি না হয়, তা দেখা হোক।'];
-  const aloud = `${who} ${monthBn(month)} মাসে ${bn(facts.days.length)} দিনে আমার পাওনা ছিল ${spoken(facts.due)}, পেয়েছি ${spoken(facts.received)}। মোট ${spoken(facts.short)} কম পেয়েছি। আমার আবেদন। ${asks.join(' ')}`;
+  const aloud = letterClips({ month, days: facts.days.length, due: facts.due, received: facts.received, short: facts.short, named });
 
   const markHandedIn = async () => {
     setBusy(true);
@@ -68,7 +64,7 @@ export function Letter() {
 
   const cell = 'border border-[#B9C9B7] px-2.5 py-1.5 print:py-[2px]';
   return <Page back={back} title={title} intro={t('লেখা হিসাব থেকে চিঠিটি তৈরি। সই করার আগে পড়ুন বা শুনুন।', 'Made from the wages already recorded. Read it or listen to it before signing.')}
-    action={<div className="flex flex-wrap gap-3"><SpeakButton text={aloud} voiceLang="bn" /><button type="button" className="btn btn-main" onClick={() => print()}><Printer size={20} aria-hidden />{t('ছাপুন বা PDF করুন', 'Print or save as PDF')}</button></div>}>
+    action={<div className="flex flex-wrap gap-3"><SpeakButton clips={aloud} /><button type="button" className="btn btn-main" onClick={() => print()}><Printer size={20} aria-hidden />{t('ছাপুন বা PDF করুন', 'Print or save as PDF')}</button></div>}>
     <div className="no-print mb-5 flex flex-wrap items-end gap-5">
       <Field label={t('মাস বেছে নিন', 'Choose a month')} className="w-full max-w-xs">{(p) => <select {...p} value={month} onChange={(e) => { setHandedIn(false); setParams({ ...(params.get('worker') && { worker: params.get('worker') }), month: e.target.value }, { replace: true }); }}>{months.map((k) => <option key={k} value={k}>{monthName(k)}</option>)}</select>}</Field>
       <label className="flex min-h-12 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" className="size-6 accent-garden" checked={named} onChange={(e) => setNamed(e.target.checked)} />{t('চিঠিতে নাম ও ফোন থাকবে', 'Include name and phone in the letter')}</label>

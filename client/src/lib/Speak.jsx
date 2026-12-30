@@ -2,52 +2,87 @@ import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useLang } from './i18n.jsx';
 import { useApp } from './store.jsx';
+import recording from '../voice/bn.mp3?url';
+import places from '../voice/bn.json';
+
+let file, decoded;
+const once = (promise, forget) => promise.catch((e) => { forget(); throw e; }); // after a failure, the next press tries again
+const download = () => file ??= once(fetch(recording).then((res) => { if (!res.ok) throw new Error('No recording'); return res.arrayBuffer(); }), () => { file = null; });
+/** Decodes the recording once. It opens with a short beep, because some browsers add a little silence in front. */
+const load = () => decoded ??= once(download()
+  .then((bytes) => new OfflineAudioContext(1, 1, places.rate).decodeAudioData(bytes))
+  .then((sound) => ({ sound, late: sound.getChannelData(0).findIndex((v) => Math.abs(v) > 0.1) / sound.sampleRate - places.beep })), () => { file = decoded = null; });
+
+/** Plays recorded Bengali pieces back to back. Works in every browser and offline, with no voice installed. */
+function playClips(clips, { onStart, onEnd, onFail }) {
+  const ctx = new AudioContext(); // must be created inside the press, or phones keep it silent
+  if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: play even on silent mode
+  ctx.resume();
+  load().then(({ sound, late }) => {
+    if (ctx.state === 'closed') return; // stopped before the sound was ready
+    let at = ctx.currentTime + 0.1, last;
+    for (const clip of clips) {
+      if (typeof clip === 'number') { at += clip; continue; }
+      const [start, length] = places.clips[clip];
+      last = new AudioBufferSourceNode(ctx, { buffer: sound });
+      last.connect(ctx.destination);
+      last.start(at, start + late, length);
+      at += length;
+    }
+    last.onended = onEnd;
+    onStart();
+  }).catch(onFail);
+  return () => { if (ctx.state !== 'closed') ctx.close(); };
+}
 
 /** The browser loads its voices late, so listen until they arrive. */
-function useVoice(lang) {
+function useDeviceVoice(lang) {
   const [voices, setVoices] = useState([]);
   useEffect(() => {
     if (!('speechSynthesis' in window)) return;
     const load = () => setVoices(speechSynthesis.getVoices());
     load();
     speechSynthesis.addEventListener('voiceschanged', load);
-    return () => { speechSynthesis.removeEventListener('voiceschanged', load); speechSynthesis.cancel(); };
+    return () => speechSynthesis.removeEventListener('voiceschanged', load);
   }, []);
-  const fits = voices.filter((v) => v.lang.toLowerCase().startsWith(lang));
-  return fits.find((v) => /BD/i.test(v.lang)) || fits[0];
+  return voices.find((v) => v.lang.toLowerCase().startsWith(lang));
 }
 
-/** Reads one short text aloud with the device's own voice. Nothing is sent anywhere by this app. */
-/** `voiceLang` is for text that does not follow the screen's language, like the Bengali letter. */
-export function SpeakButton({ text, voiceLang }) {
-  const { t, lang } = useLang();
+/** English only: the device's own voice reads the text. */
+function playText(text, voice, { onStart, onEnd, onFail }) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.voice = voice; speech.lang = voice.lang.replace('_', '-'); speech.rate = 0.9;
+  const slow = setTimeout(onFail, 5000); // never started: say so instead of staying silent
+  speech.onstart = () => { clearTimeout(slow); onStart(); };
+  speech.onend = onEnd;
+  speech.onerror = onFail;
+  // Cancelling just before speaking makes some browsers skip the new speech, so only do it when needed.
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  speechSynthesis.resume();
+  speechSynthesis.speak(speech);
+  return () => { clearTimeout(slow); speech.onend = speech.onerror = null; speechSynthesis.cancel(); };
+}
+
+/** Reads aloud. `clips` are recorded Bengali pieces (see shared/voice.js); `text` is English for the device's voice. */
+export function SpeakButton({ clips, text }) {
+  const { t } = useLang();
   const { say } = useApp();
-  const voice = useVoice(voiceLang || lang);
-  const [on, setOn] = useState(false);
-  const speech = useRef(null); // kept here, or some browsers drop the speech halfway
-  const timer = useRef(null);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const voice = useDeviceVoice('en');
+  const [state, setState] = useState('idle'); // idle, waiting, playing
+  const stopper = useRef(null);
+  const stop = () => { stopper.current?.(); stopper.current = null; };
+  useEffect(() => stop, []);
+  // Fetched as soon as the button is on screen, so that it is on the device before the connection is lost.
+  useEffect(() => { if (clips) download().catch(() => {}); }, [!clips]); // eslint-disable-line
 
-  // Without a voice for this language the button could only fail, so it is not shown.
-  if (!voice) return null;
+  // Without a voice on the device the English button could only fail, so it is not shown.
+  if (!clips && !voice) return null;
 
-  const stop = () => { clearTimeout(timer.current); speech.current = null; speechSynthesis.cancel(); setOn(false); };
   const press = () => {
-    if (on) return stop();
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice; u.lang = voice.lang.replace('_', '-'); u.rate = 0.9;
-    const mine = (fn) => () => { if (speech.current === u) fn(); };
-    const failed = mine(() => { stop(); say(t('এই ফোন বা ব্রাউজারে পড়ে শোনানো গেল না।', 'This phone or browser could not read it aloud.'), true); });
-    u.onstart = mine(() => clearTimeout(timer.current));
-    u.onend = mine(() => { speech.current = null; setOn(false); });
-    u.onerror = failed;
-    speech.current = u;
-    // Cancelling just before speaking makes some browsers skip the new speech, so only do it when needed.
-    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-    speechSynthesis.resume();
-    speechSynthesis.speak(u);
-    setOn(true);
-    timer.current = setTimeout(failed, 5000); // never started: say so instead of staying silent
+    if (state !== 'idle') { stop(); setState('idle'); return; }
+    const end = () => { stop(); setState('idle'); };
+    const events = { onStart: () => setState('playing'), onEnd: end, onFail: () => { end(); say(t('পড়ে শোনানো গেল না। আবার চেষ্টা করুন।', 'It could not be read aloud. Please try again.'), true); } };
+    try { stopper.current = clips ? playClips(clips, events) : playText(text, voice, events); setState('waiting'); } catch { events.onFail(); }
   };
-  return <button type="button" className="btn btn-main" onClick={press}>{on ? <VolumeX size={22} aria-hidden /> : <Volume2 size={22} aria-hidden />}{on ? t('থামান', 'Stop') : t('পড়ে শোনান', 'Read it to me')}</button>;
+  return <button type="button" className="btn btn-main" onClick={press}>{state === 'playing' ? <VolumeX size={22} aria-hidden /> : <Volume2 size={22} aria-hidden />}{state === 'playing' ? t('থামান', 'Stop') : state === 'waiting' ? t('একটু অপেক্ষা', 'One moment') : t('পড়ে শোনান', 'Read it to me')}</button>;
 }
