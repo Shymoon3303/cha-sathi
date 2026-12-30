@@ -1,0 +1,24 @@
+{
+  "name": "cha-sathi",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Community-based tea worker welfare and accountability platform (hackathon prototype)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,yellow \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "test": "npm test -w server",
+    "reset": "npm run reset -w server --"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

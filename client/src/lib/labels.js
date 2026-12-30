@@ -1,0 +1,96 @@
+export const complaintCategories = {
+  wage: ['মজুরি', 'Wages'],
+  workplace_safety: ['কাজের নিরাপত্তা', 'Safety at work'],
+  healthcare: ['চিকিৎসা', 'Healthcare'],
+  housing: ['বাসস্থান', 'Housing'],
+  treatment: ['খারাপ আচরণ', 'Mistreatment'],
+  other: ['অন্যান্য', 'Other'],
+};
+export const welfareCategories = {
+  medical: ['চিকিৎসা সহায়তা', 'Medical help'],
+  medicine: ['ওষুধ', 'Medicine'],
+  facility: ['স্বাস্থ্যকেন্দ্রে যাওয়া', 'Reaching a clinic'],
+  water: ['নিরাপদ পানি', 'Safe water'],
+  sanitation: ['শৌচাগার ও পরিচ্ছন্নতা', 'Sanitation'],
+  housing: ['বাসস্থান', 'Housing'],
+  other: ['অন্যান্য', 'Other'],
+};
+export const categoryOf = (kind, c) => (kind === 'complaint' ? complaintCategories : welfareCategories)[c] || [c, c];
+export const kindLabel = { complaint: ['অভিযোগ', 'Complaint'], welfare: ['কল্যাণ সমস্যা', 'Welfare problem'] };
+export const priorities = { normal: ['সাধারণ', 'Normal'], high: ['জরুরি', 'High'], urgent: ['অতি জরুরি', 'Urgent'] };
+export const statuses = {
+  submitted: ['জমা হয়েছে', 'Submitted'],
+  under_review: ['পর্যালোচনা চলছে', 'Under review'],
+  more_info: ['আরও তথ্য দরকার', 'More information needed'],
+  verified: ['যাচাই হয়েছে', 'Verified'],
+  referred: ['সহায়তার জন্য পাঠানো', 'Referred for support'],
+  action_taken: ['ব্যবস্থা নেওয়া হয়েছে', 'Action taken'],
+  resolved: ['সমাধান হয়েছে', 'Resolved'],
+  unresolved: ['সমাধান হয়নি', 'Unresolved'],
+};
+export const roles = {
+  worker: ['চা শ্রমিক', 'Tea worker'],
+  ngo: ['এনজিও কর্মী', 'NGO worker'],
+  admin: ['অ্যাডমিন', 'Admin'],
+};
+export const recordTypes = {
+  worker: ['নতুন শ্রমিক', 'New worker'],
+  worker_update: ['শ্রমিকের তথ্য বদল', 'Worker details changed'],
+  worker_pin: ['শ্রমিক কার্ড ও পিন', 'Worker card and PIN'],
+  consent_withdraw: ['সম্মতি প্রত্যাহার', 'Consent withdrawn'],
+  wage: ['মজুরির হিসাব', 'Wage record'],
+  case_answer: ['সমাধান হয়েছে কি না, শ্রমিকের উত্তর', 'Worker’s answer on a solved case'],
+  complaint: ['অভিযোগ', 'Complaint'],
+  welfare: ['কল্যাণ সমস্যা', 'Welfare problem'],
+};
+export const auditActions = {
+  login: ['প্রবেশ করেছেন', 'Signed in'],
+  worker_registered: ['শ্রমিক নিবন্ধন করেছেন', 'Registered a worker'],
+  worker_updated: ['শ্রমিকের তথ্য বদলেছেন', 'Changed worker details'],
+  consent_withdrawn: ['সম্মতি প্রত্যাহার লিখেছেন', 'Recorded withdrawn consent'],
+  wage_recorded: ['মজুরি লিখেছেন', 'Recorded wages'],
+  complaint_submitted: ['অভিযোগ জমা দিয়েছেন', 'Submitted a complaint'],
+  welfare_submitted: ['কল্যাণ সমস্যা জানিয়েছেন', 'Reported a welfare problem'],
+  case_status: ['অবস্থা বদলেছেন', 'Changed a case status'],
+  case_note: ['নোট যোগ করেছেন', 'Added a note'],
+  case_feedback: ['শ্রমিকের মতামত লিখেছেন', 'Recorded worker feedback'],
+  answer_yes: ['লিখেছেন: সমাধান হয়েছে', 'Recorded: solved'],
+  answer_no: ['লিখেছেন: সমাধান হয়নি', 'Recorded: not solved'],
+  rate_set: ['মজুরির হার ঠিক করেছেন', 'Set a wage rate'],
+  case_assigned: ['খোঁজ রাখার দায়িত্ব দিয়েছেন', 'Chose who follows up'],
+  voice_played: ['ভয়েস বার্তা শুনেছেন', 'Played a voice message'],
+  worker_card: ['শ্রমিক কার্ড দিয়েছেন', 'Issued a worker card'],
+  identity_revealed: ['কারণ লিখে পরিচয় দেখেছেন', 'Revealed an identity, with a reason'],
+  user_created: ['ব্যবহারকারী যোগ করেছেন', 'Added a user'],
+  user_enabled: ['অ্যাকাউন্ট চালু করেছেন', 'Enabled an account'],
+  user_disabled: ['অ্যাকাউন্ট বন্ধ করেছেন', 'Disabled an account'],
+};
+export const errors = {
+  network: ['ইন্টারনেট নেই। সংযোগ এলে আবার চেষ্টা করুন।', 'No internet. Try again when you are connected.'],
+  bad_credentials: ['আইডি বা পাসওয়ার্ড/পিন মেলেনি।', 'That ID and password or PIN do not match.'],
+  offline_password: ['পাসওয়ার্ড বা পিন মেলেনি। এই ফোনে শেষবার যেটি দিয়েছিলেন, সেটি দিন।', 'That does not match. Use the password or PIN you last used on this device.'],
+  offline_first: ['এই ডিভাইসে প্রথমবার প্রবেশ করতে ইন্টারনেট লাগবে।', 'You need internet the first time you sign in on this device.'],
+  too_many: ['অনেকবার চেষ্টা হয়েছে। ১০ মিনিট পর আবার চেষ্টা করুন।', 'Too many tries. Try again in 10 minutes.'],
+  signed_out: ['আবার প্রবেশ করুন। জমা তথ্য এই ডিভাইসে আছে।', 'Sign in again. Your saved records are still on this device.'],
+  invalid: ['কিছু তথ্য ঠিক নেই। দেখে আবার পাঠান।', 'Some details are not valid. Check them and send again.'],
+  worker_not_found: ['শ্রমিকের নিবন্ধন সার্ভারে নেই। আগে সেটি পাঠান।', 'This worker is not on the server yet. Send their registration first.'],
+  consent_withdrawn: ['শ্রমিক সম্মতি প্রত্যাহার করেছেন, তাই নতুন তথ্য রাখা যাবে না।', 'The worker withdrew consent, so nothing new can be recorded.'],
+  garden_not_found: ['বাগানটি পাওয়া যায়নি।', 'That garden was not found.'],
+  wage_not_found: ['মজুরির হিসাবটি সার্ভারে নেই। আগে সেটি পাঠান।', 'That wage record is not on the server. Send it first.'],
+  bad_transition: ['অবস্থাটি এর মধ্যে বদলে গেছে। পাতাটি আবার খুলুন।', 'The status has already changed. Reopen this page.'],
+  note_required: ['কারণ বা বিবরণ লিখুন।', 'Write a reason or details.'],
+  not_found: ['পাওয়া যায়নি, অথবা এটি দেখার অনুমতি আপনার নেই।', 'Not found, or you do not have access to it.'],
+  not_allowed: ['এই কাজের অনুমতি আপনার নেই।', 'You do not have permission to do this.'],
+  email_taken: ['এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে।', 'There is already an account with this email.'],
+  own_account: ['নিজের অ্যাকাউন্ট বন্ধ করা যায় না।', 'You cannot disable your own account.'],
+  unreadable: ['এই তথ্য খোলা যাচ্ছে না। পাসওয়ার্ড বদলেছে কি না দেখুন।', 'This record cannot be opened. Check whether the password was changed.'],
+  not_anonymous: ['নাম গোপন রেখে ভয়েস বার্তা পাঠানো যায় না।', 'A voice message cannot be anonymous.'],
+  ngo_not_found: ['এই এনজিও কর্মীকে পাওয়া যায়নি।', 'That NGO worker was not found.'],
+  microphone: ['মাইক্রোফোন চালু করা যায়নি। অনুমতি দিন অথবা লিখে জানান।', 'The microphone could not start. Allow access, or write instead.'],
+  day_exists: ['এই দিনের পাতা তোলার হিসাব আগেই লেখা আছে।', 'Plucking for this day is already recorded.'],
+  no_rate: ['এই তারিখের মজুরির হার ঠিক করা নেই। পাওনা হাতে লিখুন।', 'There is no wage rate for this date. Type the amount due.'],
+  future_date: ['সামনের তারিখ দেওয়া যাবে না।', 'The date cannot be in the future.'],
+  already_answered: ['এই কেসের উত্তর আগেই দেওয়া হয়েছে।', 'This case has already been answered.'],
+  server: ['সার্ভারে সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।', 'The server had a problem. Try again shortly.'],
+};
+export const errorText = (code) => errors[code] || errors.server;

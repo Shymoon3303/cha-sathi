@@ -1,0 +1,69 @@
+import { Link } from 'react-router-dom';
+import { useLang } from '../lib/i18n.jsx';
+import { useApp } from '../lib/store.jsx';
+import { roles } from '../lib/labels.js';
+import { libraries } from '../lib/libraries.js';
+import { LangButton, Logo, Notice } from '../ui.jsx';
+import { expectedPay, jointMinimum } from '../../../shared/wage.js';
+
+const Code = ({ children }) => <pre className="on-dark overflow-x-auto rounded-xl bg-deep px-5 py-4 font-mono text-[15px] leading-relaxed text-white" tabIndex={0}>{children}</pre>;
+const List = ({ items }) => <ul className="list-disc space-y-2 pl-5 marker:text-leaf">{items.map((x) => <li key={x}>{x}</li>)}</ul>;
+
+/** Public: opens without signing in, for judges and anyone else. */
+export default function Docs() {
+  const { t, num, money } = useLang();
+  const { config } = useApp();
+  const rate = { daily_wage: 187, target_kg: 23, extra_rate: 5 };
+  const sections = [
+    ['overview', t('চা-সাথী কী', 'What Cha-Sathi is'), <>
+      <p>{t('চা শ্রমিকের কাজ, মজুরি ও সমস্যার কথা লিখে রাখার এবং সমাধান পর্যন্ত খোঁজ রাখার ব্যবস্থা। শ্রমিক নিজে লিখে বা মুখে বলে জানাতে পারেন। ফোন না থাকলে এনজিও কর্মী তাঁর হয়ে লেখেন। অ্যাডমিন যাচাই করেন, আর সমাধান হয়েছে কি না তা শেষে শ্রমিকই বলেন।', 'A way to record tea workers’ work, wages and problems, and follow each one until it is settled. Workers can write or speak for themselves. An NGO worker records for anyone without a phone. An admin checks each case, and the worker has the last word on whether it is really solved.')}</p>
+      <dl className="grid gap-4 md:grid-cols-3">{[
+        [roles.worker, t('কেজি দিলে পাওনা নিজে হিসাব হয়, মাসের প্রমাণ ফাইল ছাপা যায়, মুখে বলে অভিযোগ, কেসের খোঁজ, সমাধানে হ্যাঁ বা না।', 'Pay worked out from kilos, a monthly evidence file, complaints by voice, case tracking, and a yes or no when a case is marked solved.')],
+        [roles.ngo, t('সম্মতি নিয়ে নিবন্ধন, কার্ড ও পিন, অন্যের হয়ে মজুরি ও অভিযোগ লেখা, নাম গোপন রেখে অভিযোগ।', 'Registration with consent, cards and PINs, recording wages and complaints for others, and anonymous complaints.')],
+        [roles.admin, t('মজুরির হার ঠিক করা, কেস যাচাই, যৌথ মজুরি সমস্যার সতর্কতা, ড্যাশবোর্ড ও কার্যবিবরণী।', 'Setting wage rates, reviewing cases, joint wage alerts, a dashboard and an audit log.')],
+      ].map(([role, text]) => <div key={role[1]} className="rounded-2xl bg-t-green p-5"><dt className="text-xl font-bold">{t(...role)}</dt><dd className="mt-1">{text}</dd></div>)}</dl>
+      <p>{t('শ্রমিক ও এনজিও কর্মীর প্যানেল ইন্টারনেট ছাড়াও চলে। তথ্য ফোনে তালাবদ্ধ থাকে, সংযোগ এলে নিজে থেকে যায়।', 'The worker and NGO panels work without internet. Records stay encrypted on the device and are sent when there is a connection.')}</p></>],
+    ['demo', t('নমুনা লগইন', 'Demo logins'), config.accounts?.length ? <>
+      <div className="overflow-x-auto rounded-2xl border border-line bg-white"><table className="w-full min-w-[34rem] text-left"><thead className="bg-t-green"><tr>{[t('প্যানেল', 'Panel'), t('আইডি', 'Login'), t('পাসওয়ার্ড বা পিন', 'Password or PIN'), ''].map((h) => <th key={h} className="px-5 py-3">{h}</th>)}</tr></thead>
+        <tbody className="divide-y divide-line">{config.accounts.map((a) => <tr key={a.role}><td className="px-5 py-3 font-bold">{t(...roles[a.role])}</td><td className="px-5 py-3 font-mono text-[15px]">{a.login_id}</td><td className="px-5 py-3 font-mono text-[15px]">{a.password}</td><td className="px-5 py-3"><Link className="font-bold text-garden underline underline-offset-4" to={`/login?as=${a.role}`}>{t('প্রবেশ করুন', 'Sign in')}</Link></td></tr>)}</tbody></table></div>
+      <p>{t('লগইন পাতায় “ঘর পূরণ করুন” চাপলে এগুলো নিজে বসে যায়। তিনটি প্যানেল একসঙ্গে দেখতে আলাদা ব্রাউজার বা Incognito জানালা ব্যবহার করুন।', '“Fill in the form” on the sign-in page enters these for you. To see two panels at once, use another browser or a private window.')}</p></>
+      : <p>{t('এই সার্ভারে নমুনা অ্যাকাউন্ট চালু নেই।', 'Demo accounts are not available on this server.')}</p>],
+    ['wage', t('পাওনা কীভাবে হিসাব হয়', 'How pay is worked out'), <>
+      <p>{t('অ্যাডমিন দিনের মজুরি, লক্ষ্য (কেজি), বাড়তি কেজির হার ও শুরুর তারিখ ঠিক করেন। হার সব বাগানের জন্য বা একটি বাগানের জন্য দেওয়া যায়। পাতা তোলার কেজি লিখলে অ্যাপ পাওনা হিসাব করে।', 'The admin sets the daily wage, the target in kilos, the rate for extra kilos and a start date, for all gardens or for one. Enter the kilos plucked and the app works out the pay.')}</p>
+      <List items={[t('লক্ষ্য বা তার বেশি: দিনের মজুরি + (কেজি − লক্ষ্য) × বাড়তি হার', 'At or above target: daily wage + (kg − target) × extra rate'), t('লক্ষ্যের কম: দিনের মজুরি × কেজি ÷ লক্ষ্য', 'Below target: daily wage × kg ÷ target'),
+        t(`উদাহরণ: দিনে ${money(187)}, লক্ষ্য ${num(23)} কেজি হলে ${num(20)} কেজিতে পাওনা ${money(expectedPay(rate, 20))}`, `Example: at ${money(187)} a day and a ${num(23)} kg target, ${num(20)} kg earns ${money(expectedPay(rate, 20))}`),
+        t('পাতা তোলা ছাড়া অন্য কাজের পাওনা হাতে লেখা হয়।', 'Pay for work other than plucking is typed in by hand.'), t('১ টাকার কম পার্থক্য খুচরার হিসাব ধরা হয়, কম পাওয়া হিসেবে নয়।', 'A difference of less than 1 taka is treated as rounding, not as a shortfall.')]} />
+      <Notice><strong>{t('এটি ধরে নেওয়া নিয়ম।', 'This rule is an assumption.')}</strong> {t('লক্ষ্যের কম তুললে কত কাটা হয়, তা বাগানভেদে আলাদা হতে পারে। নমুনার হার (১৮৭ টাকা, ২৩ কেজি, বাড়তি কেজিতে ৫ টাকা) শুধু দেখানোর জন্য। আসল ব্যবহারের আগে প্রতিটি বাগানের নিয়ম মিলিয়ে নিতে হবে।', 'Gardens may deduct differently when a worker is below target. The sample rate (187 taka, 23 kg, 5 taka per extra kilo) is for the demo only. Check each garden’s own rule before real use.')}</Notice></>],
+    ['joint', t('যৌথ সমস্যার সতর্কতা', 'Joint wage alerts'), <p>{t(`এক বাগানে এক মাসে অন্তত ${num(jointMinimum)} জন আলাদা শ্রমিকের মজুরি কম হলে অ্যাডমিন সতর্কতা দেখেন। সেখানে শুধু কতজন আর মোট কত টাকা, কারও নাম বা কার্ড নম্বর নেই। এর কম হলে কিছুই দেখানো হয় না, যাতে কাউকে চেনা না যায়।`, `When at least ${jointMinimum} different workers in one garden are paid short in the same month, the admin sees an alert with only the number of workers and the total. There are no names or card numbers. Below that number nothing is shown, so no one can be singled out.`)}</p>],
+    ['setup', t('নিজের কম্পিউটারে চালানো', 'Run it yourself'), <>
+      <p>{t('Node.js ২০ বা নতুন লাগবে। আলাদা ডেটাবেস বসাতে হয় না। প্রজেক্টের ফোল্ডারে একটি একটি করে চালান:', 'You need Node.js 20 or newer. There is no database to install. In the project folder, run one at a time:')}</p>
+      <Code>{'npm install\nnpm run build\nnpm start'}</Code>
+      <p>{t('তারপর http://localhost:4000 খুলুন। Windows PowerShell-এ npm বন্ধ থাকলে npm.cmd লিখুন।', 'Then open http://localhost:4000. If Windows PowerShell blocks npm, type npm.cmd instead.')}</p>
+      <p>{t('অনলাইনে চালাতে একটি PostgreSQL ডেটাবেস ও এই সেটিংগুলো লাগবে:', 'To put it online you need a hosted PostgreSQL database and these settings:')}</p>
+      <Code>{'NODE_ENV=production\nJWT_SECRET=<long random text>\nDATABASE_URL=postgresql://...'}</Code></>],
+    ['disclosure', t('AI ও লাইব্রেরি', 'AI and libraries'), <>
+      <div className="grid gap-4 md:grid-cols-2"><div className="rounded-2xl bg-t-lilac p-5"><h3 className="text-xl font-bold">{t('AI কী করেছে', 'What AI did')}</h3><p className="mt-1">{t('টিমের প্রস্তাব, নকশার নমুনা ও নির্দেশ থেকে Anthropic-এর Claude এই সংস্করণের কোড, স্ক্রিন, বাংলা ও ইংরেজি লেখা, নমুনা তথ্য, পরীক্ষা ও ডকুমেন্টেশন তৈরি করেছে।', 'Working from the team’s proposal, design mockup and instructions, Anthropic’s Claude produced this version’s code, screens, Bengali and English text, sample data, tests and documentation.')}</p></div>
+        <div className="rounded-2xl bg-t-green p-5"><h3 className="text-xl font-bold">{t('টিম কী করেছে', 'What the team did')}</h3><p className="mt-1">{t('সমস্যা ও SDG ৮ বাছাই, প্রস্তাব, নকশার নমুনা, তিন প্যানেলের কাঠামো, মজুরি হিসাবের নিয়ম, যৌথ সতর্কতার সীমা, কোন ফিচার আগে হবে সেই সিদ্ধান্ত, আর নিজেদের কম্পিউটারে চালিয়ে দেখা।', 'Chose the problem and SDG 8, supplied the proposal and design mockup, and decided on the three panels, the wage rule, the joint-alert limit and what to build first. The team also ran it on their own computers.')}</p></div></div>
+      <p>{t('চালু অ্যাপে কোনো AI নেই। পাওনার হিসাব ও সতর্কতা সাধারণ নিয়মে চলে, আর “পড়ে শোনান” ব্রাউজারের নিজের কণ্ঠ ব্যবহার করে।', 'The running app contains no AI. Pay and alerts follow fixed rules, and “Read it to me” uses the browser’s own voice.')}</p>
+      <div className="overflow-x-auto rounded-2xl border border-line bg-white"><table className="w-full text-left"><thead className="bg-t-green"><tr>{[t('লাইব্রেরি', 'Library'), t('কাজ', 'Used for'), t('লাইসেন্স', 'Licence')].map((h) => <th key={h} className="px-4 py-3 md:px-5">{h}</th>)}</tr></thead><tbody className="divide-y divide-line">{libraries.map(([name, licence, bn, en]) => <tr key={name}><td className="px-4 py-2.5 font-semibold md:px-5">{name}</td><td className="px-4 py-2.5 md:px-5">{t(bn, en)}</td><td className="px-4 py-2.5 whitespace-nowrap md:px-5">{licence}</td></tr>)}</tbody></table></div>
+      <p>{t('ছবি: প্রথম পাতার শ্রমিকের ছবি টিমের নকশার নমুনা থেকে কাটা, আসল কোনো শ্রমিকের পরিচয় নয়। বাগানের ছবি Unsplash লাইসেন্সে: ', 'Pictures: the worker on the home page is cropped from the team’s design mockup and does not represent a real user. Garden photos, under the Unsplash License: ')}Mosharraf Hossain, Sazzad Bin Jafor, Md Samsuzzoha Shayon.</p></>],
+    ['limits', t('সীমাবদ্ধতা', 'Limitations'), <List items={[
+      t('এটি হ্যাকাথনের নমুনা। সব নাম, বাগান, মজুরি ও সেবাকেন্দ্র কাল্পনিক। শুধু ৯৯৯, ১৬২৬৩ ও ১৬৩৫৭ আসল নম্বর।', 'This is a hackathon prototype. All names, gardens, wages and service points are invented. Only the numbers 999, 16263 and 16357 are real.'),
+      t('মালিককে টাকা দিতে বাধ্য করতে পারে না, আর হিসাবে কম মানেই অন্যায় প্রমাণিত নয়।', 'It cannot force an employer to pay, and a shortfall is not proof of wrongdoing.'),
+      t('প্রমাণ ফাইল যাচাই করা দলিল নয়, লেখা হিসাবের কপি।', 'The evidence file is a copy of what was entered, not a verified document.'),
+      t('জমা দেওয়া মজুরির হিসাব পরে বদলানো বা মোছা যায় না। এক দিনে পাতা তোলার একটিই হিসাব থাকে।', 'A saved wage record cannot be changed or deleted, and each day holds one plucking record.'),
+      t('নাম গোপন রাখা অভিযোগ যে এনজিও কর্মী লেখেন, তিনি মানুষটিকে চেনেন। বিবরণ থেকেও পরিচয় বোঝা যেতে পারে।', 'The NGO worker who takes an anonymous complaint still knows who made it, and the description itself may give someone away.'),
+      t('৬ সংখ্যার পিন ছোট। কারও হাতে ফোন থাকলে দক্ষ কেউ সময় নিয়ে তা ভাঙতে পারে।', 'A 6-digit PIN is short. A skilled person holding the phone could break it in time.'),
+      t('“পড়ে শোনান” শুধু সেই ব্রাউজারে চলে যেখানে বাংলা কণ্ঠ আছে।', '“Read it to me” works only in browsers that have a Bengali voice.'),
+      t('ছবি জমা দেওয়া ও SMS এখনও নেই।', 'Photo uploads and SMS are not built yet.'),
+      t('আসল চা শ্রমিক বা মাঠের সংস্থার সঙ্গে এখনও যাচাই করা হয়নি।', 'It has not yet been checked with real tea workers or a field organisation.')]} />],
+  ];
+  return <>
+    <header className="sticky top-0 z-30 border-b border-line bg-white/95"><div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 md:px-8"><Link to="/"><Logo /></Link><div className="flex items-center gap-1"><LangButton /><Link to="/login" className="btn btn-main">{t('লগইন', 'Sign in')}</Link></div></div></header>
+    <div className="mx-auto max-w-6xl px-4 py-10 md:px-8 lg:grid lg:grid-cols-[13rem_1fr] lg:gap-12">
+      <nav aria-label={t('সূচি', 'Contents')} className="max-lg:mb-10"><ul className="flex flex-wrap gap-x-5 lg:sticky lg:top-24 lg:flex-col">{sections.map(([id, title]) => <li key={id}><a href={`#${id}`} className="block py-1.5 font-semibold text-garden hover:underline">{title}</a></li>)}</ul></nav>
+      <main className="min-w-0"><h1 className="text-4xl font-extrabold md:text-5xl">{t('ডকুমেন্টেশন', 'Documentation')}</h1>
+        {sections.map(([id, title, body]) => <section key={id} id={id} className="mt-12 scroll-mt-24 space-y-4 [&_p]:max-w-[70ch]"><h2 className="text-3xl font-extrabold">{title}</h2>{body}</section>)}</main>
+    </div>
+  </>;
+}

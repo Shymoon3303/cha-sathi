@@ -1,0 +1,19 @@
+# Render Blueprint: one web service. The database is a separate hosted PostgreSQL (Neon, for example).
+services:
+  - type: web
+    name: cha-sathi
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

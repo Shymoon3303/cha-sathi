@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-bangla';
+
+@theme {
+  --font-sans: 'Anek Bangla Variable', 'Noto Sans Bengali', system-ui, sans-serif;
+  --color-mist: #F3F8EF;
+  --color-line: #D8E5D3;
+  --color-ink: #0E2A1D;
+  --color-soft: #4B6356;
+  --color-deep: #06402B;
+  --color-garden: #0B5D3B;
+  --color-leaf: #2FA35B;
+  --color-bud: #CDEBA6;
+  --color-alarm: #C42B2B;
+  --color-amber: #7A5200;
+  --color-slip: #FFFDF3;
+  /* Soft tile colours, each paired with a strong icon colour in ui.jsx */
+  --color-t-green: #E1F3DA;
+  --color-t-peach: #FDE8DA;
+  --color-t-sky: #DFEDFC;
+  --color-t-lilac: #E9E4FA;
+  --color-t-rose: #FDE4E4;
+  --color-t-sun: #FDF1CC;
+  --color-t-aqua: #D8F3EC;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-mist text-ink font-sans; font-size: 17px; line-height: 1.55; }
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-leaf); outline-offset: 2px; }
+  .on-dark :focus-visible { outline-color: var(--color-bud); }
+}
+
+@layer components {
+  .field { @apply w-full min-h-12 rounded-xl border border-[#8AA091] bg-white px-4 py-2 text-ink; }
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-2 font-semibold; }
+  .btn-main { @apply bg-garden text-white hover:bg-deep disabled:bg-[#8AA091]; }
+  .btn-line { @apply border border-garden text-garden bg-white hover:bg-t-green disabled:opacity-50; }
+  .panel { @apply rounded-2xl border border-line bg-white; }
+
+  /* The paper slip: torn along the bottom, like one pulled off a receipt pad. */
+  .slip {
+    background: var(--color-slip); color: var(--color-ink); padding: 1.5rem 1.5rem 2.25rem;
+    --tooth: 14px;
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+  }
+  .dash { border-top: 2px dashed #A9B49D; }
+}
+
+@media print {
+  body { background: white; }
+  .no-print { display: none !important; }
+  @page { size: A4; margin: 11mm; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .slip { -webkit-mask: none; mask: none; border: 1px solid #000; max-width: 90mm; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pulse { animation: pulse 1.4s ease-out infinite; }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 rgb(196 43 43 / .45); } to { box-shadow: 0 0 0 26px rgb(196 43 43 / 0); } }
+  .slip-in { animation: slip .45s cubic-bezier(.2,.8,.3,1); }
+  @keyframes slip { from { clip-path: inset(0 0 100% 0); transform: translateY(-12px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+}
