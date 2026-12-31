@@ -63,7 +63,8 @@ A new rate never changes records already saved. The formula lives in one file, `
 **What the team did**
 
 - **Sayma:** user interface design and theme, pictures, the choice of three panels and a few of the first features, testing on phone and computer.
-- **Shymoon:** chose SDG 8 and the tea workers' problem; set up the repository, the database and the live site.
+- **Shymoon:** chose SDG 8 and the tea workers' problem; set up the repository, the database and the live site; had the idea of saying kilos and taka instead of typing them; made the ElevenLabs audio.
+- **Mahib Ullah:** the demo video, and final testing of the live site.
 - **Together:** decided which of Claude's suggestions to use and in what order, and ran the app on their own computers.
 
 **Repository history.** The repository was opened late on 30 December 2026. The first commit holds everything built in the round up to then. Later work is committed step by step.
@@ -104,7 +105,7 @@ A new rate never changes records already saved. The formula lives in one file, `
 
 ## Put it online
 
-One web service serves both the API and the app, with a separate hosted PostgreSQL. `render.yaml` holds the settings for Render; the database can be any PostgreSQL, for example Neon.
+One web service serves both the API and the app, with a separate hosted PostgreSQL. `render.yaml` holds the settings for Render; the database can be any PostgreSQL, for example Neon. Our live site uses Render and Neon on their free plans. A free Render service sleeps when idle, so UptimeRobot opens `/api/config` every 5 minutes to keep it awake.
 
 1. Put this folder in a GitHub repository, with `package.json` at the top level.
 2. Create a PostgreSQL database and copy its connection string (`postgresql://...`).
