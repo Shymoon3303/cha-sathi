@@ -3,7 +3,7 @@
 A welfare and accountability platform for tea workers in Bangladesh. Hackathon prototype for SDG 8 (Decent Work and Economic Growth), **target 8.8**: labour rights and safe working environments.
 Workers record their work and pay, report problems in writing or by voice, and have the last word on whether a problem is solved. An NGO worker does the same for anyone without a phone. An admin checks each case.
 
-**All names, gardens, amounts and cases in this project are fictional.**
+**All names, gardens, amounts and cases in this project are fictional.** The “Demo: go offline” switch only imitates a lost connection; the offline queue behind it is real.
 
 - Demo script, under 3 minutes: [DEMO.md](DEMO.md)
 - Documentation inside the app, no sign-in needed: `/docs`
@@ -30,7 +30,7 @@ Open http://localhost:4000. If Windows PowerShell blocks `npm`, type `npm.cmd` i
 
 ## Features
 
-**Tea worker:** sign in with a card and PIN; enter kilos plucked and see the pay worked out; monthly totals, read aloud; a printable evidence file; a ready-to-sign complaint letter to the labour inspection office (DIFE), in Bengali, with its main points read aloud before signing; problems reported by picture, voice or text; keep a report from the NGO worker; follow each case, hear where it stands, and answer yes or no when it is marked solved; services and helplines; erase name and phone.
+**Tea worker:** sign in with a card and PIN; type or say the kilos plucked and the taka received, and see the pay worked out; monthly totals, read aloud; a printable evidence file; a ready-to-sign complaint letter to the labour inspection office (DIFE), in Bengali, with its main points read aloud before signing; problems reported by picture, voice or text; keep a report from the NGO worker; follow each case, hear where it stands, and answer yes or no when it is marked solved; services and helplines; erase name and phone.
 
 **NGO worker:** register workers with consent; issue cards and PINs; record wages, complaints and welfare problems for others; anonymous complaints; print case slips, evidence files and complaint letters; enter a worker's yes or no.
 
@@ -68,7 +68,7 @@ A new rate never changes records already saved. The formula lives in one file, `
 
 **Repository history.** The repository was opened late on 30 December 2026. The first commit holds everything built in the round up to then. Later work is committed step by step.
 
-**No AI runs inside the app.** Pay and alerts follow fixed rules. Reading aloud in Bengali plays the recorded pieces one after another, so it needs no Bengali voice on the device and works offline once the recording has loaded. In English it uses the device's own voice.
+**The app has no AI model of its own.** Pay and alerts follow fixed rules. One button uses an outside service: when a worker says a number instead of typing it, the browser's own speech recognition (Google's in Chrome) turns the sound into words, so the sound may go to that company's server. The app does not keep it. Rules in `shared/spokenNumber.js` then read the number, and the app says it back. Reading aloud in Bengali plays the recorded pieces one after another, so it needs no Bengali voice on the device and works offline once the recording has loaded. In English it uses the device's own voice.
 
 **Libraries**
 
@@ -138,8 +138,9 @@ Phone or computer                         Server
 
 - `shared/wage.js`: the pay formula, the 1 taka rounding rule and the joint-alert minimum.
 - `client/src/pages/`: `Worker.jsx`, `Ngo.jsx` and `Admin.jsx` are the three panels. `Cases.jsx`, `Evidence.jsx`, `Letter.jsx` and `Docs.jsx` are shared.
-- `client/src/lib/`: `store.jsx` (sign-in, offline queue, sync), `vault.js` (encryption), `Voice.jsx` (recording), `Speak.jsx` (reading aloud).
+- `client/src/lib/`: `store.jsx` (sign-in, offline queue, sync), `vault.js` (encryption), `Voice.jsx` (recording), `Speak.jsx` (reading aloud), `SayNumber.jsx` (saying a number instead of typing it).
 - `shared/voice.js` picks the recorded pieces for an amount, a month, a letter or a case. The recording is in `client/src/voice/`.
+- `shared/spokenNumber.js` turns spoken Bengali such as “সাড়ে বিশ কেজি” into a number. If it is unclear it asks again instead of guessing.
 - `server/src/`: `sync.js` (every record from the field), `cases.js` (who sees what, which status follows which), `rates.js`, `admin.js`, `schema.sql`.
 
 | A judge may ask | Answer |
@@ -162,6 +163,7 @@ Phone or computer                         Server
 - A 6-digit PIN is short. A skilled person holding the phone could break it in time.
 - Read-aloud covers the month's totals, the main points of the letter, where a case stands, how to report a problem and the helplines. It does not read every line, and amounts are joined from short pieces.
 - Case notes, sent voice messages and the admin panel need a connection.
+- Saying a number needs a connection and a browser with Bengali speech recognition, such as Chrome. Elsewhere the button is hidden or asks the worker to type. Noise and strong dialects can be misheard, so the app says each number back before anything is saved.
 - The garden service list is sample data. The helplines 999, 16263 and 16357 are real.
 - One organisation only; no photo uploads or SMS; no password reset for NGO workers and admins; no automatic deletion of old records.
 - Not yet checked with real tea workers or a field organisation.

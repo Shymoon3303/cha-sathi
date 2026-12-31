@@ -7,14 +7,14 @@ import places from '../voice/bn.json';
 
 let file, decoded;
 const once = (promise, forget) => promise.catch((e) => { forget(); throw e; }); // after a failure, the next press tries again
-const download = () => file ??= once(fetch(recording).then((res) => { if (!res.ok) throw new Error('No recording'); return res.arrayBuffer(); }), () => { file = null; });
+export const download = () => file ??= once(fetch(recording).then((res) => { if (!res.ok) throw new Error('No recording'); return res.arrayBuffer(); }), () => { file = null; });
 /** Decodes the recording once. It opens with a short beep, because some browsers add a little silence in front. */
 const load = () => decoded ??= once(download()
   .then((bytes) => new OfflineAudioContext(1, 1, places.rate).decodeAudioData(bytes))
   .then((sound) => ({ sound, late: sound.getChannelData(0).findIndex((v) => Math.abs(v) > 0.1) / sound.sampleRate - places.beep })), () => { file = decoded = null; });
 
 /** Plays recorded Bengali pieces back to back. Works in every browser and offline, with no voice installed. */
-function playClips(clips, { onStart, onEnd, onFail }) {
+export function playClips(clips, { onStart, onEnd, onFail }) {
   const ctx = new AudioContext(); // must be created inside the press, or phones keep it silent
   if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: play even on silent mode
   ctx.resume();
@@ -32,7 +32,10 @@ function playClips(clips, { onStart, onEnd, onFail }) {
     last.onended = onEnd;
     onStart();
   }).catch(onFail);
-  return () => { if (ctx.state !== 'closed') ctx.close(); };
+  return () => {
+    if (ctx.state !== 'closed') ctx.close();
+    if (navigator.audioSession) navigator.audioSession.type = 'auto'; // give the microphone back
+  };
 }
 
 /** The browser loads its voices late, so listen until they arrive. */

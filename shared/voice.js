@@ -35,5 +35,20 @@ export function caseClips({ category, status, worker_answer, answered_role }, ca
   return clips;
 }
 
+/** 20 becomes "20 kilos", 20.5 "সাড়ে 20 kilos". Other fractions were not recorded, so nothing is said for them. */
+function kgClips(kg) {
+  const whole = Math.floor(kg), rest = whole % 100, hundreds = whole - rest;
+  if (kg === 1.5 || kg === 2.5) return [`${kg}kg`];
+  if (kg !== whole && (kg !== whole + 0.5 || whole < 3)) return [];
+  return [...(kg === whole ? [] : ['half']), ...(hundreds ? [`${hundreds}`] : []), rest ? `${rest}kg` : 'kg'];
+}
+
+/** After a number was spoken: says back what was understood, so that someone who cannot read can still catch a mistake. */
+export function heardKgClips(kg) {
+  const said = kgClips(kg);
+  return [...(said.length ? ['youPicked', ...said, 0.4] : []), 'ifWrong'];
+}
+export const heardTakaClips = (received, short) => ['received', ...amountClips(received), 0.4, ...(short ? ['short', ...amountClips(short), 0.4] : []), 'ifRight', 0.3, 'ifWrong'];
+
 export const reportClips = ['r1', 0.4, 'r2', 0.3, 'r3', 0.3, 'r4'];
 export const helplineClips = ['h999', 'n999', 0.5, 'h16263', 'n16263', 0.5, 'h16357', 'n16357'];

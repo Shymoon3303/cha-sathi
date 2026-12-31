@@ -159,14 +159,17 @@ test('a complaint letter states only days that were really short, with exact tot
 });
 
 test('reading aloud: amounts become the right recorded pieces, and every piece exists', async () => {
-  const { amountClips, monthClips, letterClips, caseClips, reportClips, helplineClips } = await import('../../shared/voice.js');
+  const { amountClips, monthClips, letterClips, caseClips, reportClips, helplineClips, heardKgClips, heardTakaClips } = await import('../../shared/voice.js');
   const { complaintCategories, welfareCategories, statuses } = await import('../../client/src/lib/labels.js');
   const { clips } = JSON.parse(readFileSync(new URL('../../client/src/voice/bn.json', import.meta.url)));
   assert.deepEqual(amountClips(1108.48), ['1k', '100', '8t', '48p']);
   assert.deepEqual([amountClips(280), amountClips(500), amountClips(2000)], [['200', '80t'], ['500t'], ['2k', 'taka']]);
   assert.deepEqual([amountClips(99999.99), amountClips(100000)], [['99k', '900', '99t', '99p'], ['overLakh']]);
   assert.deepEqual([amountClips(0), amountClips(0.5), amountClips(0.1 + 0.2)], [['0t'], ['50p'], ['30p']]);
-  const said = [...reportClips, ...helplineClips, ...amountClips(100000)];
+  assert.deepEqual([heardKgClips(20), heardKgClips(120.5), heardKgClips(1.5)], [['youPicked', '20kg', 0.4, 'ifWrong'], ['youPicked', 'half', '100', '20kg', 0.4, 'ifWrong'], ['youPicked', '1.5kg', 0.4, 'ifWrong']]);
+  assert.deepEqual(heardKgClips(20.25), ['ifWrong'], 'a number that was not recorded is not said wrongly');
+  const said = [...reportClips, ...helplineClips, ...amountClips(100000), ...heardTakaClips(120, 42.61), ...heardKgClips(1.5), ...heardKgClips(2.5), ...heardKgClips(20.5), 'sayKg', 'sayTaka', 'notHeard', 'noNet'];
+  for (let kg = 1; kg <= 500; kg++) said.push(...heardKgClips(kg));
   for (let taka = 0; taka < 1100; taka++) said.push(...amountClips(taka));
   for (let n = 0; n < 100; n++) said.push(...amountClips(n * 1000 + n + n / 100));
   for (let m = 1; m <= 12; m++) said.push(...monthClips({ month: `2026-${`${m}`.padStart(2, '0')}`, expected: 9, received: 9, short: 0 }));
@@ -176,6 +179,18 @@ test('reading aloud: amounts become the right recorded pieces, and every piece e
   assert.deepEqual([...new Set(said)].filter((c) => typeof c !== 'number' && !clips[c]), []);
   assert.deepEqual(Object.keys(clips).filter((c) => !said.includes(c)), [], 'nothing recorded for no use');
   assert.ok(!caseClips({ category: 'wage', status: 'resolved' }, false).includes('askYes'), 'no talk of buttons that are not on the screen');
+});
+
+test('spoken numbers: every Bengali number is read, and anything unclear is refused', async () => {
+  const { spokenNumber } = await import('../../shared/spokenNumber.js');
+  const cases = {
+    kg: { '২০ কেজি': 20, 'বিশ': 20, 'কুড়ি কেজি': 20, 'আজ আমি বিশ কেজি পাতা তুলেছি': 20, 'সাড়ে বিশ কেজি': 20.5, '২০.৫ কেজি': 20.5, 'বিশ দশমিক পাঁচ কেজি': 20.5, 'দেড় কেজি': 1.5, 'পৌনে দুই কেজি': 1.75,
+      'বিশ কেজি পাঁচশো গ্রাম': 20.5, 'ষোল কেজি': 16, 'উনত্রিশ': 29, 'বিশ কেজি একশো বিশ টাকা': 20, 'একশো বিশ টাকা': null, 'বিশ পঁচিশ': null, 'ছয়শো কেজি': null, 'জানি না': null, '': null },
+    taka: { '১২০টাকা': 120, 'একশো বিশ টাকা': 120, 'একশ কুড়ি': 120, 'দেড়শ টাকা': 150, 'আড়াইশো টাকা': 250, 'সাড়ে তিনশো টাকা': 350, '1,108 টাকা': 1108, 'এক হাজার একশো আট টাকা আটচল্লিশ পয়সা': 1108.48,
+      'সাড়ে পাঁচ হাজার টাকা': 5500, 'শূন্য টাকা': 0, 'এক দুই শূন্য': null, 'এক লাখ টাকা': null },
+  };
+  for (const [unit, list] of Object.entries(cases)) for (const [said, n] of Object.entries(list)) assert.equal(spokenNumber(said, unit), n, `${said} (${unit})`);
+  assert.equal(spokenNumber(['গরু', 'বিশ কেজি'], 'kg'), 20, 'a later guess is used when the first is not a number');
 });
 
 test('sample wages look like real ones: six days come to about 1,100 taka', async () => {

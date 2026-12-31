@@ -5,7 +5,9 @@ import { useLang } from '../lib/i18n.jsx';
 import { useApp } from '../lib/store.jsx';
 import { newCaseCode } from '../lib/vault.js';
 import { expectedPay, isShort, minShort, pickRate } from '../../../shared/wage.js';
+import { heardKgClips, heardTakaClips } from '../../../shared/voice.js';
 import { VoiceRecorder } from '../lib/Voice.jsx';
+import { SayNumber, canSayNumbers } from '../lib/SayNumber.jsx';
 import { complaintCategories, errorText, priorities, recordTypes, welfareCategories } from '../lib/labels.js';
 import { Banner, CaseList, Choices, Empty, Field, Notice, Page, Slip, tones, useError } from '../ui.jsx';
 
@@ -91,7 +93,7 @@ function PaySum({ rate, kg }) {
 }
 
 export function WageForm() {
-  const { t, date } = useLang();
+  const { t, lang, date } = useLang();
   const { user, data, record, say } = useApp();
   const why = useError();
   const [params] = useSearchParams();
@@ -122,6 +124,9 @@ export function WageForm() {
       expected_amount: Number(expected), received_amount: Number(f.received_amount), payment_date: f.payment_date, note: f.note };
     try { setSaved({ ...payload, rate, id: await record('wage', payload) }); scrollTo(0, 0); } catch (err) { say(why(err), true); }
   };
+  // Workers can say the two numbers instead of typing them. The voice is Bengali, so the buttons are too.
+  const speaks = self && lang === 'bn' && canSayNumbers;
+  const shortBy = (received) => { const gap = Number(expected) - received; return expected !== '' && gap >= minShort ? gap : 0; };
   const taka = { type: 'number', inputMode: 'decimal', min: '0', max: '99999999', step: '0.01', required: true };
   return <Page back={self ? '/app/wages' : '/app'} title={self ? t('কাজ ও মজুরি লিখুন', 'Add work and wages') : t('মজুরি লিখুন', 'Record wages')}>
     <form onSubmit={submit} className="panel max-w-2xl space-y-5 p-5 md:p-7">
@@ -129,14 +134,17 @@ export function WageForm() {
       <Field label={t('কাজের তারিখ', 'Work date')}>{(p) => <input {...p} type="date" required max={today()} value={f.work_date} onChange={set('work_date')} />}</Field>
       <Choices legend={t('কী কাজ', 'What work')} value={f.work_type} onChange={(v) => setF({ ...f, work_type: v })} options={{ plucking: ['পাতা তোলা', 'Plucking'], other: ['অন্য কাজ', 'Other work'] }} />
       {taken && <Notice bad>{t(`${date(f.work_date)} তারিখের পাতা তোলার হিসাব আগেই লেখা আছে। এক দিনে একটিই লেখা যায়।`, `Plucking for ${date(f.work_date)} is already recorded. Each day can have only one.`)}</Notice>}
-      {plucking ? <Field label={t('কত কেজি পাতা তুলেছেন', 'Kilos plucked')}>{(p) => <input {...p} type="number" inputMode="decimal" min="0.01" max="500" step="0.01" required value={f.kg} onChange={set('kg')} />}</Field>
+      {plucking ? <Field label={t('কত কেজি পাতা তুলেছেন', 'Kilos plucked')}>{(p) => <><input {...p} type="number" inputMode="decimal" min="0.01" max="500" step="0.01" required value={f.kg} onChange={set('kg')} />
+        {speaks && <SayNumber unit="kg" ask="sayKg" label="কত কেজি পাতা তুলেছেন" onNumber={(n) => setF((old) => ({ ...old, kg: `${n}` }))} reply={heardKgClips} />}</>}</Field>
         : <Field label={t('কাজের নাম', 'Name of the work')}>{(p) => <input {...p} required maxLength="200" placeholder={t('যেমন: আগাছা পরিষ্কার', 'For example: weeding')} value={f.task} onChange={set('task')} />}</Field>}
       {plucking && byHand && <Notice>{t('এই তারিখের মজুরির হার অ্যাডমিন ঠিক করেননি, তাই পাওনা হাতে লিখুন।', 'The admin has not set a rate for this date, so type the amount due.')}</Notice>}
       <div aria-live="polite">{rate && expected !== '' && <PaySum rate={rate} kg={Number(f.kg)} />}</div>
       <div className="grid gap-5 sm:grid-cols-2">
         {byHand && <Field label={t('পাওয়ার কথা (টাকা)', 'Expected (taka)')}>{(p) => <input {...p} {...taka} value={f.expected_amount} onChange={set('expected_amount')} />}</Field>}
-        <Field label={t('পেয়েছেন (টাকা)', 'Received (taka)')}>{(p) => <input {...p} {...taka} value={f.received_amount} onChange={set('received_amount')} />}</Field>
+        <Field label={t('পেয়েছেন (টাকা)', 'Received (taka)')}>{(p) => <><input {...p} {...taka} value={f.received_amount} onChange={set('received_amount')} />
+          {speaks && <SayNumber unit="taka" ask="sayTaka" label="কত টাকা পেয়েছেন" onNumber={(n) => setF((old) => ({ ...old, received_amount: `${n}` }))} reply={(n) => heardTakaClips(n, shortBy(n))} />}</>}</Field>
       </div>
+      {speaks && <p className="text-[15px] text-soft">{t('“মুখে বলুন” চাপলে ব্রাউজার আপনার কথা থেকে সংখ্যা বোঝে। এর জন্য কথাটি ব্রাউজার কোম্পানির (যেমন Google) সার্ভারে যেতে পারে। অ্যাপ শব্দ জমা রাখে না।', 'When you press “Say it”, the browser works out the number. Your words may go to the browser company’s server (Google, for example). The app does not keep the sound.')}</p>}
       <div aria-live="polite">{expected !== '' && f.received_amount !== '' && <WageSum expected={Number(expected)} received={Number(f.received_amount)} />}</div>
       <details className="panel px-4 py-3"><summary className="min-h-8 font-semibold">{t('আরও বিবরণ যোগ করুন', 'Add more details')}</summary><div className="mt-4 space-y-5">
         <Field label={t('টাকা পাওয়ার তারিখ', 'Payment date')} optional>{(p) => <input {...p} type="date" value={f.payment_date} onChange={set('payment_date')} />}</Field>
