@@ -150,9 +150,9 @@ Demo accounts are public. Before any real use, set `DEMO_MODE=false` on a new da
 
 **AI tools**
 
-- **Claude (Anthropic)** wrote the code, screens, Bengali and English text, sample data, tests and documentation, including this README and the video script ([DEMO.md](DEMO.md)), working from the team's proposal, design mockup and instructions. It also suggested features, the wage rule and the joint-alert limit, and fixed bugs.
+- **Claude (Anthropic)** wrote the code, screens, Bengali and English text, sample data, tests and documentation, including this README and the demo script ([DEMO.md](DEMO.md)), working from the team's proposal, design mockup and instructions. It also suggested features, the wage rule and the joint-alert limit, and fixed bugs. The demo video was also made with Claude.
 - **ChatGPT (OpenAI)** was used for the design concept.
-- **ElevenLabs** (voice: elevenlabs.io, “Farzana - Gentle and Expressive”, model Eleven v3) spoke the Bengali that the app reads aloud. It is an AI-generated voice. The team chose the voice and generated the audio in advance; Claude wrote the script and cut the audio into short pieces.
+- **ElevenLabs** (voice: elevenlabs.io, “Farzana - Gentle and Expressive”, model Eleven v3) spoke the Bengali that the app reads aloud. It is an AI-generated voice. The team chose the voice and generated the audio in advance; Claude wrote the script and cut the audio into short pieces. Every voice in the demo video is AI too (elevenlabs.io), including the one that speaks as Rahima.
 
 **AI inside the app.** The app has no AI model of its own; pay and alerts follow fixed rules. One button uses an outside service: when a worker says a number, the browser's own speech recognition (Google's in Chrome) turns the sound into words, so the sound may go to that company's server. The app does not keep it. Our own rules then read the number, and the app says it back.
 
@@ -178,6 +178,8 @@ Demo accounts are public. Before any real use, set `DEMO_MODE=false` on a new da
 | dotenv | Reading settings | BSD-2-Clause |
 | concurrently | Running both parts while coding | MIT |
 
+Demo video: the music was made for the video with the FluidR3 GM sound font (MIT). Its photos are credited on its last screen.
+
 Outside services: Render (hosting), Neon (database), UptimeRobot (keeps the live site awake).
 
 - Home page slider: real tea workers in Bangladesh, from open-licence photos. They do not use this app and have no link to any complaint in it. Each has a phone version (`worker-1.webp`) and a computer version (`worker-1-wide.webp`). The photos were cropped and made smaller, and the computer versions of 1 and 3 were widened on the left with a blurred copy of their own background; the people are unchanged. Each keeps its original licence.
@@ -198,7 +200,7 @@ Outside services: Render (hosting), Neon (database), UptimeRobot (keeps the live
 - A 6-digit PIN is short. A skilled person holding the phone could break it in time.
 - Read-aloud covers the month's totals, the main points of the letter, where a case stands, how to report a problem and the helplines. It does not read every line, and amounts are joined from short pieces.
 - Case notes, sent voice messages and the admin panel need a connection.
-- Saying a number needs a connection and a browser with Bengali speech recognition, such as Chrome. Elsewhere the button is hidden or asks the worker to type. Noise and strong dialects can be misheard, so the app says each number back before anything is saved.
+- Saying a number needs a connection and a browser with Bengali speech recognition, such as Chrome. Elsewhere the button is hidden or asks the worker to type. Noise and strong dialects can be misheard, so the app says each number back before anything is saved. In the demo video, Rahima's voice and the listening step are simulated and labelled; in the real app, Chrome listens.
 - The garden service list is sample data. The helplines 999, 16263 and 16357 are real.
 - One organisation only; no photo uploads or SMS; no password reset for NGO workers and admins; no automatic deletion of old records.
 - Not yet checked with real tea workers or a field organisation.
